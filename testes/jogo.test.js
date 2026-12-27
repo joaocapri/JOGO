@@ -73,8 +73,9 @@ test('chefe também blefa, recebe votos e não vota', () => {
 
 test('arquivos do site usam a mesma versão, para o celular não misturar antigos e novos', () => {
   const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  const versoes = ['index.html', 'js/app.js', 'js/banco.js'].flatMap((f) => [...ler(f).matchAll(/\?v=(\d+)/g)].map((m) => m[1]));
-  assert.equal(versoes.length, 6);
+  const arquivos = ['index.html', 'js/app.js', 'js/banco.js', 'js/bichos.js'];
+  const versoes = arquivos.flatMap((f) => [...ler(f).matchAll(/\?v=(\d+)/g)].map((m) => m[1]));
+  for (const f of arquivos) assert.doesNotMatch(ler(f), /from '[^']+\.js'(?<!config\.js')/, `${f} importa sem versão`);
   assert.equal(new Set(versoes).size, 1);
 });
 

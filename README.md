@@ -45,7 +45,9 @@ As regras impedem listar as salas, apagar uma sala e gravar textos enormes ou ca
 - `js/jogo.js`: regras do jogo, sem tela nem rede
 - `js/banco.js`: sincronização
 - `js/app.js`: telas
-- `?v=N` em `index.html`, `js/app.js` e `js/banco.js`: aumente o número em todos ao publicar, para os celulares não misturarem arquivos antigos e novos
+- `?v=N` em `index.html` e nos `import` de `js/`: aumente o número em todos ao publicar, para os celulares não misturarem arquivos antigos e novos
+- `js/bichos.js`: personagens dos jogadores
+- `js/efeitos.js`: sons, vibração e confete
 - `vendor/libs.js`: Firebase, lit-html e gerador de QR code empacotados (`npm run vendor`)
 
 ```sh
