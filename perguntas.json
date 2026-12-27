@@ -1,14 +1,850 @@
 [
-  {"id":"guerra-dos-emus","categoria":"História","pergunta":"Em 1932, o exército australiano usou metralhadoras contra qual inimigo?","resposta":"Emus, umas aves parecidas com avestruzes","curiosidade":"Os emus venceram: os soldados desistiram depois de poucas semanas.","fonte":"https://en.wikipedia.org/wiki/Emu_War"},
-  {"id":"julgamento-de-falaise","categoria":"História","pergunta":"Quem foi julgado e enforcado em praça pública em Falaise, na França, em 1386?","resposta":"Uma porca","curiosidade":"Animais eram levados a julgamento por crimes em vários lugares da Europa medieval.","fonte":"https://en.wikipedia.org/wiki/Animal_trial"},
-  {"id":"estrasburgo-1518","categoria":"História","pergunta":"Em 1518, centenas de moradores de Estrasburgo não conseguiam parar de fazer o quê?","resposta":"Dançar","curiosidade":"O episódio ficou conhecido como a epidemia de dança de 1518.","fonte":"https://en.wikipedia.org/wiki/Dancing_plague_of_1518"},
-  {"id":"inundacao-de-boston","categoria":"História","pergunta":"Em 1919, uma onda gigante destruiu ruas de Boston. Ela era feita de quê?","resposta":"Melaço","curiosidade":"Um tanque enorme estourou. O desastre matou 21 pessoas.","fonte":"https://en.wikipedia.org/wiki/Great_Molasses_Flood"},
-  {"id":"coco-do-vombate","categoria":"Natureza","pergunta":"O que o cocô do vombate, um marsupial australiano, tem de único?","resposta":"Sai em formato de cubo","curiosidade":"O formato vem das diferenças de elasticidade na parede do intestino.","fonte":"https://en.wikipedia.org/wiki/Wombat"},
-  {"id":"animal-da-escocia","categoria":"Mundo","pergunta":"Qual é o animal nacional da Escócia?","resposta":"O unicórnio","curiosidade":"O unicórnio aparece na heráldica escocesa há séculos.","fonte":"https://en.wikipedia.org/wiki/Unicorn"},
-  {"id":"sir-nils-olav","categoria":"Mundo","pergunta":"Quem é Sir Nils Olav, membro condecorado da Guarda Real da Noruega?","resposta":"Um pinguim do zoológico de Edimburgo","curiosidade":"O título passa de um pinguim para outro desde 1972.","fonte":"https://en.wikipedia.org/wiki/Nils_Olav"},
-  {"id":"remedio-de-1834","categoria":"Ciência","pergunta":"Que produto, hoje comum na cozinha, foi vendido como remédio nos Estados Unidos nos anos 1830?","resposta":"Ketchup","curiosidade":"Chegaram a vender extrato de tomate em pílulas.","fonte":"https://en.wikipedia.org/wiki/Ketchup"},
-  {"id":"vereador-cacareco","categoria":"Brasil","pergunta":"Quem recebeu cerca de 100 mil votos para vereador de São Paulo em 1959, mas não pôde assumir?","resposta":"Cacareco, um rinoceronte do zoológico","curiosidade":"Cacareco era, na verdade, uma fêmea.","fonte":"https://pt.wikipedia.org/wiki/Cacareco"},
-  {"id":"alce-de-tycho-brahe","categoria":"Ciência","pergunta":"Como morreu o alce de estimação do astrônomo Tycho Brahe?","resposta":"Bebeu cerveja demais e caiu da escada","curiosidade":"Tycho também perdeu parte do nariz em um duelo.","fonte":"https://en.wikipedia.org/wiki/Tycho_Brahe"},
-  {"id":"corrida-de-gloucester","categoria":"Mundo","pergunta":"Em Gloucestershire, na Inglaterra, dezenas de pessoas descem um morro íngreme correndo atrás de quê?","resposta":"Um queijo rolando","curiosidade":"Quem chega primeiro ao pé do morro leva o queijo.","fonte":"https://en.wikipedia.org/wiki/Cooper%27s_Hill_Cheese-Rolling_and_Wake"},
-  {"id":"homenagem-turcomena","categoria":"Mundo","pergunta":"O que o ditador do Turcomenistão Saparmurat Niyazov rebatizou em 2002 com o nome da própria mãe?","resposta":"O mês de abril","curiosidade":"Janeiro ganhou o título que ele mesmo usava, Turkmenbashi.","fonte":"https://en.wikipedia.org/wiki/Saparmurat_Niyazov"}
+  {
+    "id": "penisco",
+    "categoria": "Palavras",
+    "pergunta": "O que é um penisco?",
+    "resposta": "Semente de pinheiro-bravo",
+    "curiosidade": "Também é o nome de uma porção de pinhão miúdo.",
+    "fonte": "https://www.dicio.com.br/penisco/"
+  },
+  {
+    "id": "poronkusema",
+    "categoria": "Palavras",
+    "pergunta": "O poronkusema é uma antiga medida de distância do povo sámi, do norte da Europa. A que ela equivale?",
+    "resposta": "A distância que uma rena anda até precisar parar para fazer xixi",
+    "curiosidade": "Dá uns 7,5 km.",
+    "fonte": "https://www.wikiwand.com/en/articles/Finnish_unit"
+  },
+  {
+    "id": "mariko-aoki",
+    "categoria": "Palavras",
+    "pergunta": "No Japão, o “fenômeno Mariko Aoki” é algo que certas pessoas sentem ao entrar em livrarias. O quê?",
+    "resposta": "Vontade repentina de fazer cocô",
+    "curiosidade": "Mariko Aoki contou o problema numa carta a uma revista, em 1985, e virou nome do fenômeno.",
+    "fonte": "https://en.wikipedia.org/wiki/Mariko_Aoki_phenomenon"
+  },
+  {
+    "id": "nakhur",
+    "categoria": "Palavras",
+    "pergunta": "Em persa, “nakhur” é uma camela que só dá leite depois que alguém faz o quê?",
+    "resposta": "Cócegas nas narinas dela",
+    "curiosidade": "Existe uma palavra só para isso.",
+    "fonte": "https://www.smithsonianmag.com/arts-culture/global-wording-110350406/"
+  },
+  {
+    "id": "tingo",
+    "categoria": "Palavras",
+    "pergunta": "Na língua da Ilha de Páscoa, “tingo” é um jeito de acabar com um amigo aos poucos. O que a pessoa faz?",
+    "resposta": "Vai pegando as coisas da casa dele emprestadas até não sobrar nada",
+    "curiosidade": "A palavra é do pascuense, também chamado de rapanui.",
+    "fonte": "https://www.smithsonianmag.com/arts-culture/global-wording-110350406/"
+  },
+  {
+    "id": "kalsarikannit",
+    "categoria": "Palavras",
+    "pergunta": "Os finlandeses têm uma palavra só para um programa de sexta à noite: “kalsarikännit”. O que é?",
+    "resposta": "Encher a cara em casa, de cueca",
+    "curiosidade": "O costume inclui não ter plano nenhum de sair.",
+    "fonte": "https://en.wikipedia.org/wiki/Pantsdrunk"
+  },
+  {
+    "id": "kummerspeck",
+    "categoria": "Palavras",
+    "pergunta": "Em alemão, “Kummerspeck” quer dizer, ao pé da letra, “bacon da tristeza”. O que é?",
+    "resposta": "Os quilos que a pessoa ganha comendo por tristeza",
+    "curiosidade": "Existe também “Hamsterkauf”, que é comprar em pânico para estocar.",
+    "fonte": "https://www.dictionary.com/e/german-language-untranslatables/"
+  },
+  {
+    "id": "drachenfutter",
+    "categoria": "Palavras",
+    "pergunta": "Em alemão, “Drachenfutter” quer dizer “comida de dragão”. Para que serve?",
+    "resposta": "É o presente que se dá para pedir desculpa",
+    "curiosidade": "A ideia é acalmar a fera.",
+    "fonte": "https://www.dictionary.com/e/german-language-untranslatables/"
+  },
+  {
+    "id": "backpfeifengesicht",
+    "categoria": "Palavras",
+    "pergunta": "O que é “Backpfeifengesicht”, em alemão?",
+    "resposta": "Uma cara que pede um tapa",
+    "curiosidade": "A palavra é usada para gente.",
+    "fonte": "https://www.dictionary.com/e/german-language-untranslatables/"
+  },
+  {
+    "id": "proibido-morrer",
+    "categoria": "Brasil",
+    "pergunta": "Em 2005, o prefeito de Biritiba-Mirim (SP) propôs uma lei proibindo os moradores de fazer o quê?",
+    "resposta": "Morrer",
+    "curiosidade": "O único cemitério estava lotado, e o prefeito queria chamar a atenção das autoridades.",
+    "fonte": "https://www.gazetasp.com.br/gazeta-mais/a-cidade-de-sp-em-que-o-prefeito-quis-proibir-a-morte/"
+  },
+  {
+    "id": "discoporto",
+    "categoria": "Brasil",
+    "pergunta": "Em 1995, uma lei de Barra do Garças (MT) reservou 5 hectares do município para quê?",
+    "resposta": "Pouso de discos voadores",
+    "curiosidade": "O “discoporto” nunca saiu do papel.",
+    "fonte": "https://www.migalhas.com.br/quentes/348084/conheca-5-leis-esquisitas-ja-criadas-no-brasil"
+  },
+  {
+    "id": "camisinha-proibida",
+    "categoria": "Brasil",
+    "pergunta": "Em 1997, Bocaiúva do Sul (PR) proibiu a venda de camisinhas. Qual foi o motivo?",
+    "resposta": "Nasciam poucos bebês na cidade",
+    "curiosidade": "A proibição foi revogada em 24 horas.",
+    "fonte": "https://www.migalhas.com.br/quentes/348084/conheca-5-leis-esquisitas-ja-criadas-no-brasil"
+  },
+  {
+    "id": "melancia-proibida",
+    "categoria": "Brasil",
+    "pergunta": "De 1894 a 1991, uma lei de Rio Claro (SP) proibia melancia. Por quê?",
+    "resposta": "Achavam que ela transmitia febre amarela",
+    "curiosidade": "Também culpavam a fruta pelo tifo.",
+    "fonte": "https://www.migalhas.com.br/quentes/348084/conheca-5-leis-esquisitas-ja-criadas-no-brasil"
+  },
+  {
+    "id": "lagosta-canguru",
+    "categoria": "Brasil",
+    "pergunta": "Na Guerra da Lagosta, nos anos 60, a França dizia que lagosta era peixe. Complete a resposta de um comandante brasileiro: “Se a lagosta é um peixe porque se desloca dando saltos, então...”",
+    "resposta": "O canguru é uma ave",
+    "curiosidade": "O autor da frase foi o oceanógrafo Paulo de Castro Moreira da Silva.",
+    "fonte": "https://www.gazetadopovo.com.br/vida-e-cidadania/a-lagosta-e-nossa-24v9shy09i5lw3gg583pln8em/"
+  },
+  {
+    "id": "multa-outdoor",
+    "categoria": "Brasil",
+    "pergunta": "Em 1997, Pouso Alegre (MG) criou uma multa de R$ 500 para outdoors que tivessem o quê?",
+    "resposta": "Erro de português",
+    "curiosidade": "Faixas e panfletos pagavam menos: R$ 100.",
+    "fonte": "https://www.migalhas.com.br/quentes/348084/conheca-5-leis-esquisitas-ja-criadas-no-brasil"
+  },
+  {
+    "id": "nome-de-pet",
+    "categoria": "Brasil",
+    "pergunta": "Em 2004, um deputado federal quis proibir os donos de bichos de estimação de fazer o quê?",
+    "resposta": "Dar nome de gente ao bicho",
+    "curiosidade": "Ele queria evitar constrangimento, principalmente para as crianças. Não virou lei.",
+    "fonte": "https://www.migalhas.com.br/quentes/348084/conheca-5-leis-esquisitas-ja-criadas-no-brasil"
+  },
+  {
+    "id": "gansos-presidio",
+    "categoria": "Brasil",
+    "pergunta": "Para que servem os gansos de um presídio de segurança máxima em Santa Catarina?",
+    "resposta": "Para dar o alarme se alguém tentar fugir",
+    "curiosidade": "Eles estão lá desde 2009 e se saíram melhor que os cachorros.",
+    "fonte": "https://www.nsctotal.com.br/noticias/como-uma-tropa-de-gansos-ajuda-a-evitar-fugas-em-presidio-de-sc"
+  },
+  {
+    "id": "alce-de-tycho-brahe",
+    "categoria": "Bichos",
+    "pergunta": "O astrônomo Tycho Brahe tinha um alce de estimação. Como o alce morreu?",
+    "resposta": "Bebeu cerveja demais e caiu da escada",
+    "curiosidade": "Foi num jantar, segundo um biógrafo do astrônomo.",
+    "fonte": "https://www.mentalfloss.com/article/50409/tycho-brahe-astronomer-drunken-moose"
+  },
+  {
+    "id": "porco-espinho",
+    "categoria": "Bichos",
+    "pergunta": "O que o porco-espinho norte-americano macho faz para excitar a fêmea?",
+    "resposta": "Faz xixi nela",
+    "curiosidade": "O jato vai de um galho a outro da árvore.",
+    "fonte": "https://www.livescience.com/47169-animal-sex-porcupines.html"
+  },
+  {
+    "id": "perua-empalhada",
+    "categoria": "Bichos",
+    "pergunta": "Nos anos 60, cientistas testaram qual era o mínimo de uma perua empalhada que ainda deixava um peru macho interessado. O que bastou?",
+    "resposta": "Só a cabeça, espetada num pau",
+    "curiosidade": "O estudo foi feito na Universidade Estadual da Pensilvânia.",
+    "fonte": "https://atlasobscura.com/articles/how-to-seduce-a-turkey-the-bizarre-poultry-sex-experiments-of-the-1960s"
+  },
+  {
+    "id": "leao-falso",
+    "categoria": "Bichos",
+    "pergunta": "Em 2013, uma família descobriu que o leão de um zoológico chinês era falso. O que entregou a farsa?",
+    "resposta": "Ele latiu",
+    "curiosidade": "Era um mastim tibetano.",
+    "fonte": "https://www.npr.org/sections/thetwo-way/2013/08/15/212327280/zoo-in-china-swaps-lion-for-dog-hopes-no-one-notices"
+  },
+  {
+    "id": "mosca-rejeitada",
+    "categoria": "Bichos",
+    "pergunta": "O que a mosca-das-frutas macho faz quando leva um fora da fêmea?",
+    "resposta": "Enche a cara",
+    "curiosidade": "Num estudo de 2012, os machos rejeitados beberam muito mais álcool que os satisfeitos.",
+    "fonte": "https://www.ucsf.edu/news/2012/03/98555/deprived-sex-jilted-flies-drink-more-alcohol"
+  },
+  {
+    "id": "argonauta",
+    "categoria": "Bichos",
+    "pergunta": "O argonauta é um parente do polvo. O que o macho perde quando transa?",
+    "resposta": "O braço que ele usa como pênis",
+    "curiosidade": "O braço se solta e muitas vezes fica guardado com a fêmea.",
+    "fonte": "https://en.wikipedia.org/wiki/Argonaut_(animal)"
+  },
+  {
+    "id": "lagarto-de-chifres",
+    "categoria": "Bichos",
+    "pergunta": "O que alguns lagartos-de-chifres fazem para espantar um cachorro?",
+    "resposta": "Esguicham sangue pelos olhos",
+    "curiosidade": "O jato chega a 1,5 metro e tem gosto horrível para cães e gatos.",
+    "fonte": "https://en.wikipedia.org/wiki/Horned_lizard"
+  },
+  {
+    "id": "pepino-do-mar",
+    "categoria": "Bichos",
+    "pergunta": "O que o pepino-do-mar faz quando um caranguejo ataca?",
+    "resposta": "Solta as próprias tripas pelo ânus",
+    "curiosidade": "Os órgãos crescem de novo em algumas semanas.",
+    "fonte": "https://en.wikipedia.org/wiki/Evisceration_(autotomy)"
+  },
+  {
+    "id": "urubu-pernas",
+    "categoria": "Bichos",
+    "pergunta": "Por que o urubu-de-cabeça-vermelha faz cocô nas próprias pernas?",
+    "resposta": "Para se refrescar",
+    "curiosidade": "A evaporação esfria o sangue que passa pelas pernas.",
+    "fonte": "https://en.wikipedia.org/wiki/Turkey_vulture"
+  },
+  {
+    "id": "urubu-defesa",
+    "categoria": "Bichos",
+    "pergunta": "Qual é a principal defesa do urubu-de-cabeça-vermelha contra predadores?",
+    "resposta": "Vomitar neles",
+    "curiosidade": "Às vezes ele também vomita para ficar mais leve e conseguir voar.",
+    "fonte": "https://en.wikipedia.org/wiki/Turkey_vulture"
+  },
+  {
+    "id": "girafa-femea",
+    "categoria": "Bichos",
+    "pergunta": "Como a girafa macho descobre se a fêmea está no cio?",
+    "resposta": "Prova o xixi dela",
+    "curiosidade": "Isso é comum entre mamíferos e se chama reflexo de Flehmen.",
+    "fonte": "https://en.wikipedia.org/wiki/Giraffe"
+  },
+  {
+    "id": "arenques",
+    "categoria": "Bichos",
+    "pergunta": "Segundo um estudo premiado, como os arenques parecem conversar entre si?",
+    "resposta": "Peidando",
+    "curiosidade": "A descoberta ganhou o Ig Nobel de Biologia de 2004.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "besouro-australiano",
+    "categoria": "Bichos",
+    "pergunta": "Dois cientistas descobriram que um besouro australiano tenta transar com um objeto. Qual?",
+    "resposta": "Garrafa de cerveja",
+    "curiosidade": "Só serve um certo tipo de garrafa. Rendeu um Ig Nobel em 2011.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "chimpanze-foto",
+    "categoria": "Bichos",
+    "pergunta": "Um estudo mostrou que chimpanzés reconhecem os conhecidos por fotos de que parte do corpo?",
+    "resposta": "Da bunda",
+    "curiosidade": "Rendeu o Ig Nobel de Anatomia de 2012.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "latrina-de-erfurt",
+    "categoria": "História",
+    "pergunta": "Em 1184, cerca de 60 pessoas morreram numa reunião convocada pelo rei Henrique VI em Erfurt, na Alemanha. O que aconteceu?",
+    "resposta": "O chão desabou e eles caíram na fossa de cocô",
+    "curiosidade": "O rei tentava resolver uma briga por terras.",
+    "fonte": "https://en.wikipedia.org/wiki/Erfurt_latrine_disaster"
+  },
+  {
+    "id": "freiras",
+    "categoria": "História",
+    "pergunta": "Conta-se que, num grande convento francês, uma freira começou a fazer uma coisa e logo todas faziam igual, às vezes por horas. O quê?",
+    "resposta": "Miar",
+    "curiosidade": "Só pararam quando soldados ameaçaram bater nelas.",
+    "fonte": "https://history.howstuffworks.com/historical-events/10-strangest-mass-hysterias.htm"
+  },
+  {
+    "id": "afogados-do-tamisa",
+    "categoria": "História",
+    "pergunta": "No fim do século XVIII, havia kits ao longo do rio Tâmisa para reanimar afogados. O que se fazia com a vítima?",
+    "resposta": "Sopravam fumaça de tabaco na bunda dela",
+    "curiosidade": "O método era promovido pela sociedade que virou a Royal Humane Society.",
+    "fonte": "https://blog.sciencemuseum.org.uk/saving-lives-with-a-puff-of-smoke/"
+  },
+  {
+    "id": "chuva-do-kentucky",
+    "categoria": "História",
+    "pergunta": "Em 3 de março de 1876, choveu uma coisa estranha por alguns minutos no Kentucky (EUA). O quê?",
+    "resposta": "Pedaços de carne",
+    "curiosidade": "Dois homens provaram. A principal hipótese é vômito de urubus.",
+    "fonte": "https://en.wikipedia.org/wiki/Kentucky_meat_shower"
+  },
+  {
+    "id": "advogado-vallandigham",
+    "categoria": "História",
+    "pergunta": "Em 1871, o advogado Clement Vallandigham morreu enquanto preparava a defesa de um cliente. Como?",
+    "resposta": "Atirou em si mesmo ao mostrar como a arma podia disparar sem querer",
+    "curiosidade": "Ele achava que a arma estava descarregada.",
+    "fonte": "https://en.wikipedia.org/wiki/Clement_Vallandigham"
+  },
+  {
+    "id": "lully",
+    "categoria": "História",
+    "pergunta": "O compositor Lully morreu em 1687 por causa de um acidente de trabalho. O que ele fez?",
+    "resposta": "Acertou o próprio pé com o bastão de reger",
+    "curiosidade": "A ferida gangrenou, e ele não deixou amputarem o dedo.",
+    "fonte": "https://en.wikipedia.org/wiki/Jean-Baptiste_Lully"
+  },
+  {
+    "id": "staininger",
+    "categoria": "História",
+    "pergunta": "O prefeito austríaco Hans Staininger morreu em 1567. O que o derrubou?",
+    "resposta": "Tropeçou na própria barba",
+    "curiosidade": "A barba tinha 1,4 metro, e ele quebrou o pescoço.",
+    "fonte": "https://en.wikipedia.org/wiki/Hans_Staininger"
+  },
+  {
+    "id": "dracon",
+    "categoria": "História",
+    "pergunta": "Segundo a lenda, como os fãs do legislador grego Drácon o mataram sem querer?",
+    "resposta": "Jogaram tantas roupas nele que ele sufocou",
+    "curiosidade": "Jogar capas e chapéus era uma homenagem, no teatro.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_unusual_deaths_in_antiquity"
+  },
+  {
+    "id": "esquilo",
+    "categoria": "História",
+    "pergunta": "Segundo a lenda, o que matou o dramaturgo grego Ésquilo?",
+    "resposta": "Uma tartaruga que caiu do céu na careca dele",
+    "curiosidade": "Uma águia teria confundido a careca com uma pedra.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_unusual_deaths_in_antiquity"
+  },
+  {
+    "id": "imperador-ferdinando",
+    "categoria": "História",
+    "pergunta": "Os cozinheiros disseram a Fernando I da Áustria que o prato que ele queria estava fora de época. Complete a resposta: “Eu sou o imperador, e eu quero...”",
+    "resposta": "Bolinhos",
+    "curiosidade": "Eram bolinhos recheados de damasco.",
+    "fonte": "https://en.wikipedia.org/wiki/Ferdinand_I_of_Austria"
+  },
+  {
+    "id": "carlos-vi",
+    "categoria": "História",
+    "pergunta": "O rei Carlos VI da França usava roupas reforçadas com varas de ferro. Do que ele tinha medo?",
+    "resposta": "De quebrar, porque achava que era de vidro",
+    "curiosidade": "Outras pessoas da época tiveram o mesmo delírio.",
+    "fonte": "https://en.wikipedia.org/wiki/Glass_delusion"
+  },
+  {
+    "id": "piano-de-vidro",
+    "categoria": "História",
+    "pergunta": "A princesa Alexandra da Baviera cresceu convencida de que tinha engolido o quê?",
+    "resposta": "Um piano de vidro",
+    "curiosidade": "Ela tinha medo de que ele se quebrasse lá dentro.",
+    "fonte": "https://en.wikipedia.org/wiki/Glass_delusion"
+  },
+  {
+    "id": "reu-do-papa",
+    "categoria": "História",
+    "pergunta": "Em 897, o papa Estêvão VI levou um réu muito estranho a julgamento. Quem?",
+    "resposta": "O cadáver de outro papa",
+    "curiosidade": "O morto foi condenado e jogado no rio Tibre.",
+    "fonte": "https://en.wikipedia.org/wiki/Cadaver_Synod"
+  },
+  {
+    "id": "guerra-de-1838",
+    "categoria": "História",
+    "pergunta": "Em 1838, a França entrou em guerra com o México. De quem era a reclamação que deu origem à briga?",
+    "resposta": "De um confeiteiro que teve a loja saqueada",
+    "curiosidade": "O conflito ficou conhecido como Guerra dos Pastéis.",
+    "fonte": "https://en.wikipedia.org/wiki/Pastry_War"
+  },
+  {
+    "id": "salmao-suspeito",
+    "categoria": "Leis e tribunais",
+    "pergunta": "No Reino Unido, uma lei de 1986 trata do crime de manusear o quê “em circunstâncias suspeitas”?",
+    "resposta": "Salmão",
+    "curiosidade": "A lei mira quem lida com peixe pescado ilegalmente.",
+    "fonte": "https://www.legislation.gov.uk/ukpga/1986/62/section/32/enacted"
+  },
+  {
+    "id": "processo-contra-deus",
+    "categoria": "Leis e tribunais",
+    "pergunta": "Em 2007, a Justiça da Romênia rejeitou o processo de um preso contra Deus. Qual foi a justificativa?",
+    "resposta": "Deus não tem endereço",
+    "curiosidade": "Ele alegava que o batismo era um contrato e que Deus não o protegeu do Diabo. No papel, o processo era contra a Igreja Ortodoxa.",
+    "fonte": "https://en.wikipedia.org/wiki/Lawsuits_against_supernatural_beings"
+  },
+  {
+    "id": "galo-de-basileia",
+    "categoria": "Leis e tribunais",
+    "pergunta": "Em 1474, um galo foi condenado à fogueira em Basileia, na Suíça. Qual foi o crime?",
+    "resposta": "Botou um ovo",
+    "curiosidade": "O ovo foi queimado junto, por suspeita de ser obra de Satanás.",
+    "fonte": "https://en.wikipedia.org/wiki/Animal_trial"
+  },
+  {
+    "id": "ratos-no-tribunal",
+    "categoria": "Leis e tribunais",
+    "pergunta": "No século XVI, um advogado francês defendeu ratos que não apareceram no tribunal. Qual foi a desculpa?",
+    "resposta": "Eles tinham medo de morrer no caminho",
+    "curiosidade": "Funcionou: ele conseguiu mais prazo para os clientes.",
+    "fonte": "https://en.wikipedia.org/wiki/Animal_trial"
+  },
+  {
+    "id": "prefeito-de-vilnius",
+    "categoria": "Leis e tribunais",
+    "pergunta": "O que o prefeito de Vilnius, na Lituânia, fez com carros de luxo estacionados em lugar proibido?",
+    "resposta": "Passou por cima com um blindado",
+    "curiosidade": "A demonstração rendeu a ele o Ig Nobel da Paz de 2011.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "matadores",
+    "categoria": "Leis e tribunais",
+    "pergunta": "Na China, cinco matadores de aluguel foram contratados para o mesmo crime, mas ninguém morreu. Por quê?",
+    "resposta": "Cada um foi terceirizando o serviço para o próximo",
+    "curiosidade": "Cada um ficava com uma parte do dinheiro. Rendeu o Ig Nobel de Administração de 2020.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "mesa-giratoria",
+    "categoria": "Pra que serve?",
+    "pergunta": "Em 1965, um casal de Nova York patenteou uma mesa que girava em alta velocidade. Para que ela servia?",
+    "resposta": "Girar a grávida até o bebê sair",
+    "curiosidade": "O projeto incluía uma redinha para pegar o bebê.",
+    "fonte": "https://www.amusingplanet.com/2019/12/child-birth-by-centrifugal-force.html"
+  },
+  {
+    "id": "bourdaloue",
+    "categoria": "Pra que serve?",
+    "pergunta": "Parece uma molheira de porcelana, mas não é. Para que as mulheres usavam o bourdaloue?",
+    "resposta": "Para fazer xixi sem tirar o vestido",
+    "curiosidade": "As saias eram tão grandes que dava para usar o potinho por baixo delas.",
+    "fonte": "https://www.cooperhewitt.org/2016/02/01/not-a-gravy-boat/"
+  },
+  {
+    "id": "xicara-vitoriana",
+    "categoria": "Pra que serve?",
+    "pergunta": "Na era vitoriana, vendiam xícaras com uma pequena barreira de porcelana na borda. Para que ela servia?",
+    "resposta": "Para não molhar o bigode",
+    "curiosidade": "A invenção é dos anos 1870 e costuma ser atribuída a um ceramista inglês.",
+    "fonte": "https://en.wikipedia.org/wiki/Moustache_cup"
+  },
+  {
+    "id": "ervilhas-na-janela",
+    "categoria": "Pra que serve?",
+    "pergunta": "Na Inglaterra, Mary Smith era paga para soprar ervilhas secas nas janelas dos outros. Para quê?",
+    "resposta": "Para acordar as pessoas para o trabalho",
+    "curiosidade": "Despertador era caro e pouco confiável.",
+    "fonte": "https://en.wikipedia.org/wiki/Knocker-up"
+  },
+  {
+    "id": "sanguessugas",
+    "categoria": "Pra que serve?",
+    "pergunta": "Em 1851, um inglês apresentou um aparelho com 12 sanguessugas em garrafas, ligadas a um sino. Para que servia?",
+    "resposta": "Para avisar que vinha tempestade",
+    "curiosidade": "Quanto mais batidas no sino, maior a chance de temporal.",
+    "fonte": "https://en.wikipedia.org/wiki/Tempest_prognosticator"
+  },
+  {
+    "id": "orgao-de-gatos",
+    "categoria": "Pra que serve?",
+    "pergunta": "Em 1650, um jesuíta descreveu um teclado que puxava o rabo de gatos para eles miarem. Para que servia?",
+    "resposta": "Para animar um príncipe deprimido",
+    "curiosidade": "Não há registro de que alguém tenha construído um.",
+    "fonte": "https://en.wikipedia.org/wiki/Cat_organ"
+  },
+  {
+    "id": "gato-da-cia",
+    "categoria": "Pra que serve?",
+    "pergunta": "Nos anos 60, a CIA operou um gato e gastou milhões com ele. Para que ele serviria?",
+    "resposta": "Para espionar conversas dos soviéticos",
+    "curiosidade": "O gato levava microfone e transmissor. O projeto foi cancelado em 1967.",
+    "fonte": "https://en.wikipedia.org/wiki/Acoustic_Kitty"
+  },
+  {
+    "id": "morcegos-de-guerra",
+    "categoria": "Pra que serve?",
+    "pergunta": "Na Segunda Guerra, os EUA bolaram um plano com morcegos. Para que eles serviriam?",
+    "resposta": "Para botar fogo nas casas do Japão",
+    "curiosidade": "Num teste, alguns escaparam e incendiaram a própria base americana.",
+    "fonte": "https://en.wikipedia.org/wiki/Bat_bomb"
+  },
+  {
+    "id": "sinos-romanos",
+    "categoria": "Pra que serve?",
+    "pergunta": "Os romanos penduravam na porta de casa sinos em forma de pênis. Para quê?",
+    "resposta": "Para espantar mau-olhado",
+    "curiosidade": "O barulho ao vento também trazia sorte e prosperidade.",
+    "fonte": "https://en.wikipedia.org/wiki/Tintinnabulum_(Ancient_Rome)"
+  },
+  {
+    "id": "gaiola-na-janela",
+    "categoria": "Pra que serve?",
+    "pergunta": "Nos anos 30, famílias de Londres penduravam gaiolas de arame do lado de fora da janela. Para quê?",
+    "resposta": "Para o bebê tomar um ar",
+    "curiosidade": "Era para quem morava em apartamento e não tinha jardim.",
+    "fonte": "https://en.wikipedia.org/wiki/Baby_cage"
+  },
+  {
+    "id": "raio-x-na-loja",
+    "categoria": "Pra que serve?",
+    "pergunta": "Dos anos 1920 aos 1970, algumas lojas tinham uma máquina de raio X para os clientes. Para quê?",
+    "resposta": "Para ver se o sapato servia",
+    "curiosidade": "Foi proibida por causa da radiação.",
+    "fonte": "https://en.wikipedia.org/wiki/Shoe-fitting_fluoroscope"
+  },
+  {
+    "id": "gatos-de-paraquedas",
+    "categoria": "Pra que serve?",
+    "pergunta": "Em 1960, a força aérea britânica jogou gatos de paraquedas na ilha de Bornéu. Para quê?",
+    "resposta": "Para acabar com uma praga de ratos",
+    "curiosidade": "Jornais da época falaram em 23 gatos.",
+    "fonte": "https://en.wikipedia.org/wiki/Operation_Cat_Drop"
+  },
+  {
+    "id": "vomitorio",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que servia o vomitório nos anfiteatros romanos?",
+    "resposta": "Para a multidão sair rápido",
+    "curiosidade": "A história de que os romanos iam lá vomitar para comer mais é mito.",
+    "fonte": "https://en.wikipedia.org/wiki/Vomitorium"
+  },
+  {
+    "id": "merkin",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que serve um merkin?",
+    "resposta": "Para disfarçar a falta de pelos lá embaixo",
+    "curiosidade": "É uma peruca íntima. Conta-se que prostitutas usavam para esconder sinais de sífilis.",
+    "fonte": "https://en.wikipedia.org/wiki/Merkin"
+  },
+  {
+    "id": "anel-com-dentes",
+    "categoria": "Pra que serve?",
+    "pergunta": "No passado, vendiam um anel de aço dentado para os homens usarem. Para que servia?",
+    "resposta": "Para evitar ereção",
+    "curiosidade": "O nome do aparelho é jugum penis.",
+    "fonte": "https://en.wikipedia.org/wiki/Jugum_penis"
+  },
+  {
+    "id": "coco-de-crocodilo",
+    "categoria": "Pra que serve?",
+    "pergunta": "Um papiro do Egito antigo receitava cocô de crocodilo. Para que servia?",
+    "resposta": "Para não engravidar",
+    "curiosidade": "O texto fala em queimar ou espalhar o cocô.",
+    "fonte": "https://en.wikipedia.org/wiki/Kahun_Gynaecological_Papyrus"
+  },
+  {
+    "id": "oculos-de-galinha",
+    "categoria": "Pra que serve?",
+    "pergunta": "No século XX, fazendeiros americanos compravam óculos para galinhas. Para quê?",
+    "resposta": "Para elas não se bicarem",
+    "curiosidade": "Havia até um modelo de lente cor-de-rosa.",
+    "fonte": "https://en.wikipedia.org/wiki/Chicken_eyeglasses"
+  },
+  {
+    "id": "ima-de-vaca",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que fazendeiros dão um ímã para a vaca engolir?",
+    "resposta": "Para juntar os pregos que ela comeu",
+    "curiosidade": "O ímã impede que o metal machuque a vaca por dentro.",
+    "fonte": "https://en.wikipedia.org/wiki/Hardware_disease"
+  },
+  {
+    "id": "cachorro-na-roda",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que servia o cachorro que corria dentro de uma roda nas cozinhas inglesas antigas?",
+    "resposta": "Para girar o espeto da carne",
+    "curiosidade": "Eles também eram levados à igreja para esquentar os pés dos donos.",
+    "fonte": "https://en.wikipedia.org/wiki/Turnspit_dog"
+  },
+  {
+    "id": "eremita-de-jardim",
+    "categoria": "Pra que serve?",
+    "pergunta": "No século XVIII, ricos ingleses pagavam um homem para morar sozinho no jardim deles. Para quê?",
+    "resposta": "Para enfeitar o jardim",
+    "curiosidade": "Ele vivia numa gruta ou cabana e podia ser visto pelos convidados.",
+    "fonte": "https://en.wikipedia.org/wiki/Garden_hermit"
+  },
+  {
+    "id": "pao-no-defunto",
+    "categoria": "Pra que serve?",
+    "pergunta": "Em alguns velórios britânicos, pagavam alguém para comer um pão colocado sobre o morto. Para quê?",
+    "resposta": "Para essa pessoa ficar com os pecados dele",
+    "curiosidade": "O “comedor de pecados” costumava ser pobre e evitado pela vizinhança.",
+    "fonte": "https://en.wikipedia.org/wiki/Sin-eater"
+  },
+  {
+    "id": "gaiola-no-tumulo",
+    "categoria": "Pra que serve?",
+    "pergunta": "No século XIX, escoceses colocavam grades de ferro pesadas sobre os túmulos. Para quê?",
+    "resposta": "Para ninguém roubar o defunto",
+    "curiosidade": "Os corpos eram vendidos para aulas de anatomia.",
+    "fonte": "https://en.wikipedia.org/wiki/Mortsafe"
+  },
+  {
+    "id": "pote-com-furo",
+    "categoria": "Pra que serve?",
+    "pergunta": "Na era vitoriana, as mulheres tinham na penteadeira um potinho com um furo na tampa. Para que servia?",
+    "resposta": "Para guardar o cabelo que caía",
+    "curiosidade": "O cabelo virava enchimento de penteado e até de almofada.",
+    "fonte": "https://en.wikipedia.org/wiki/Hair_receiver"
+  },
+  {
+    "id": "stripper-no-velorio",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que algumas famílias do interior da China contratam strippers para velórios?",
+    "resposta": "Para ir mais gente",
+    "curiosidade": "Acredita-se que, quanto mais público, maior a honra do morto.",
+    "fonte": "https://www.npr.org/sections/thetwo-way/2015/04/24/401896663/chinas-latest-target-funeral-strippers"
+  },
+  {
+    "id": "cadeira-do-papa",
+    "categoria": "Pra que serve?",
+    "pergunta": "Segundo a lenda, todo papa novo se sentava numa cadeira com um buraco no assento. Para quê?",
+    "resposta": "Para um cardeal apalpar e confirmar que ele era homem",
+    "curiosidade": "A lenda diz que o cardeal anunciava: “Tem dois, e bem pendurados”.",
+    "fonte": "https://en.wikipedia.org/wiki/Pope_Joan"
+  },
+  {
+    "id": "mumias-moidas",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que os artistas europeus usavam múmias egípcias moídas?",
+    "resposta": "Para fazer tinta marrom",
+    "curiosidade": "Ao descobrir isso, o pintor Edward Burne-Jones teria enterrado o tubo no jardim.",
+    "fonte": "https://en.wikipedia.org/wiki/Mummy_brown"
+  },
+  {
+    "id": "capacete-isolador",
+    "categoria": "Pra que serve?",
+    "pergunta": "Em 1925, um americano inventou um capacete fechado com tubo de oxigênio, para usar no escritório. Para que servia?",
+    "resposta": "Para se concentrar no trabalho",
+    "curiosidade": "Depois de uns 15 minutos, dava sono.",
+    "fonte": "https://en.wikipedia.org/wiki/The_Isolator_(helmet)"
+  },
+  {
+    "id": "sino-no-caixao",
+    "categoria": "Pra que serve?",
+    "pergunta": "No século XIX, alguns caixões tinham uma corda amarrada na mão do morto. Para quê?",
+    "resposta": "Para ele tocar um sino se acordasse",
+    "curiosidade": "Não há registro de alguém salvo assim.",
+    "fonte": "https://en.wikipedia.org/wiki/Safety_coffin"
+  },
+  {
+    "id": "cheiro-de-wasabi",
+    "categoria": "Pra que serve?",
+    "pergunta": "Cientistas japoneses inventaram um aparelho que solta cheiro forte de wasabi. Para que serve?",
+    "resposta": "Para acordar as pessoas num incêndio",
+    "curiosidade": "Ganhou o Ig Nobel de Química de 2011.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "neuticles",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que servem os Neuticles, que ganharam um Ig Nobel em 2005?",
+    "resposta": "Para o cachorro castrado parecer que ainda tem saco",
+    "curiosidade": "Eram vendidos em três tamanhos e três graus de firmeza.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "vaca-listrada",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que cientistas japoneses pintaram vacas com listras de zebra?",
+    "resposta": "Para espantar mosca",
+    "curiosidade": "Rendeu o Ig Nobel de Biologia de 2025.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "sutia-de-emergencia",
+    "categoria": "Pra que serve?",
+    "pergunta": "Em 2009, um sutiã ganhou o Ig Nobel de Saúde Pública. Para que mais ele serve?",
+    "resposta": "Vira duas máscaras de proteção para o rosto",
+    "curiosidade": "Uma é para a dona, e a outra é para quem estiver por perto.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "peso-na-galinha",
+    "categoria": "Pra que serve?",
+    "pergunta": "Para que cientistas prenderam um bastão com peso no traseiro de galinhas?",
+    "resposta": "Para elas andarem como dinossauro",
+    "curiosidade": "Rendeu o Ig Nobel de Biologia de 2015.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "dedo-no-anus",
+    "categoria": "Pra que serve?",
+    "pergunta": "Um médico ganhou o Ig Nobel de 2006 ao mostrar para que serve uma massagem com o dedo no ânus. Para quê?",
+    "resposta": "Para acabar com soluço",
+    "curiosidade": "Era para soluços que não passavam com nada.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "viagra-em-hamster",
+    "categoria": "Pra que serve?",
+    "pergunta": "Cientistas deram Viagra a hamsters e descobriram que ele servia para outra coisa. O quê?",
+    "resposta": "Curar jet lag",
+    "curiosidade": "Rendeu o Ig Nobel de Aviação de 2007.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "funcao-na-corte",
+    "categoria": "Pra que serve?",
+    "pergunta": "Na corte inglesa, para que servia o cargo de Groom of the Stool?",
+    "resposta": "Para ajudar o rei a ir ao banheiro",
+    "curiosidade": "O cargo era disputado e chegou a cuidar das finanças do rei.",
+    "fonte": "https://en.wikipedia.org/wiki/Groom_of_the_Stool"
+  },
+  {
+    "id": "patente-antiga",
+    "categoria": "Invenções e ciência",
+    "pergunta": "Em 2001, um australiano conseguiu patentear algo que já existia havia milhares de anos. O quê?",
+    "resposta": "A roda",
+    "curiosidade": "No pedido, ele a chamou de “dispositivo facilitador de transporte circular”. A patente foi cancelada depois.",
+    "fonte": "https://neatorama.com/2014/07/18/Australian-Government-Quietly-Revokes-Its-Patent-for-the-Wheel"
+  },
+  {
+    "id": "arma-quimica-1994",
+    "categoria": "Invenções e ciência",
+    "pergunta": "Em 1994, um laboratório da Força Aérea dos EUA propôs uma arma química que não mataria ninguém. O que ela faria com os soldados inimigos?",
+    "resposta": "Faria um sentir tesão pelo outro",
+    "curiosidade": "A proposta chamava a ideia de “de mau gosto, mas não letal”.",
+    "fonte": "https://en.wikipedia.org/wiki/Gay_bomb"
+  },
+  {
+    "id": "faca-congelada",
+    "categoria": "Invenções e ciência",
+    "pergunta": "Cientistas fabricaram uma faca com um material congelado e concluíram que ela não corta bem. Qual material?",
+    "resposta": "Cocô humano",
+    "curiosidade": "Rendeu o Ig Nobel de Ciência dos Materiais de 2020.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "jacare-na-camara",
+    "categoria": "Invenções e ciência",
+    "pergunta": "Em 2020, cientistas ganharam um Ig Nobel por pôr uma fêmea de jacaré numa câmara fechada. O que fizeram com ela?",
+    "resposta": "Deram gás hélio para ela rugir",
+    "curiosidade": "O prêmio foi o de Acústica.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "fantasia-de-pesquisador",
+    "categoria": "Invenções e ciência",
+    "pergunta": "Para testar a reação de renas, pesquisadores se fantasiaram de quê?",
+    "resposta": "De urso-polar",
+    "curiosidade": "Rendeu o Ig Nobel de Ciência do Ártico de 2014.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "rinoceronte-voador",
+    "categoria": "Invenções e ciência",
+    "pergunta": "Pesquisadores testaram o jeito mais seguro de levar um rinoceronte de helicóptero. O que eles experimentaram?",
+    "resposta": "Pendurar ele de cabeça para baixo",
+    "curiosidade": "Rendeu o Ig Nobel de Transporte de 2021.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "respiracao-alternativa",
+    "categoria": "Invenções e ciência",
+    "pergunta": "Um Ig Nobel de 2024 premiou a descoberta de que muitos mamíferos conseguem respirar por onde?",
+    "resposta": "Pelo ânus",
+    "curiosidade": "O prêmio foi o de Fisiologia.",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_Ig_Nobel_Prize_winners"
+  },
+  {
+    "id": "como-evitar",
+    "categoria": "Livros",
+    "pergunta": "Complete o título do livro eleito o mais estranho de 1992: “Como evitar...”",
+    "resposta": "Navios enormes",
+    "curiosidade": "O prêmio britânico Diagram escolhe todo ano o título mais estranho.",
+    "fonte": "https://en.wikipedia.org/wiki/Bookseller/Diagram_Prize_for_Oddest_Title_of_the_Year"
+  },
+  {
+    "id": "fechar-um-ciclo",
+    "categoria": "Livros",
+    "pergunta": "Complete o título do livro eleito o mais estranho de 2007: “Se você quer fechar um ciclo no seu relacionamento, comece...”",
+    "resposta": "Pelas suas pernas",
+    "curiosidade": "O original faz trocadilho com “closure”, que é encerramento e fechamento.",
+    "fonte": "https://en.wikipedia.org/wiki/Bookseller/Diagram_Prize_for_Oddest_Title_of_the_Year"
+  },
+  {
+    "id": "consultorio-dentario",
+    "categoria": "Livros",
+    "pergunta": "Complete o título do livro eleito o mais estranho de 2010: “Como administrar um consultório de dentista: o jeito...”",
+    "resposta": "Gengis Khan de ser",
+    "curiosidade": "É um livro de gestão de verdade.",
+    "fonte": "https://en.wikipedia.org/wiki/Bookseller/Diagram_Prize_for_Oddest_Title_of_the_Year"
+  },
+  {
+    "id": "galinheiro",
+    "categoria": "Livros",
+    "pergunta": "Complete o título do livro eleito o mais estranho de 2012: “Como proteger o seu galinheiro contra...”",
+    "resposta": "Duendes",
+    "curiosidade": "O original fala em “goblins”.",
+    "fonte": "https://en.wikipedia.org/wiki/Bookseller/Diagram_Prize_for_Oddest_Title_of_the_Year"
+  },
+  {
+    "id": "superman",
+    "categoria": "Livros",
+    "pergunta": "Complete o título do livro eleito o mais estranho de 2021: “O Super-Homem é...?”",
+    "resposta": "Circuncidado",
+    "curiosidade": "O título original é “Is Superman Circumcised?”.",
+    "fonte": "https://en.wikipedia.org/wiki/Bookseller/Diagram_Prize_for_Oddest_Title_of_the_Year"
+  },
+  {
+    "id": "aumentar-os-seios",
+    "categoria": "Livros",
+    "pergunta": "Um livro premiado pelo título estranho em 1985 ensinava a aumentar os seios de forma natural. Com o quê?",
+    "resposta": "Com o poder da mente",
+    "curiosidade": "O subtítulo prometia ensinar a usar os outros 90% do cérebro.",
+    "fonte": "https://en.wikipedia.org/wiki/Bookseller/Diagram_Prize_for_Oddest_Title_of_the_Year"
+  },
+  {
+    "id": "calca-amarrada",
+    "categoria": "Festas e esportes",
+    "pergunta": "Num esporte britânico, os competidores amarram a calça nos tornozelos e apertam bem o cinto. Para quê?",
+    "resposta": "Para aguentar dois furões vivos dentro da calça",
+    "curiosidade": "Cueca é proibida, e o recorde passa de cinco horas.",
+    "fonte": "https://en.wikipedia.org/wiki/Ferret-legging"
+  },
+  {
+    "id": "cabra-de-gavle",
+    "categoria": "Festas e esportes",
+    "pergunta": "Todo ano, a cidade sueca de Gävle monta uma cabra gigante de palha no Natal. O que quase sempre acontece com ela?",
+    "resposta": "Alguém bota fogo nela",
+    "curiosidade": "É crime. Em 2005, os culpados estavam vestidos de Papai Noel e de biscoito de gengibre.",
+    "fonte": "https://en.wikipedia.org/wiki/G%C3%A4vle_goat"
+  },
+  {
+    "id": "el-colacho",
+    "categoria": "Festas e esportes",
+    "pergunta": "Numa festa em Castrillo de Murcia, na Espanha, homens vestidos de diabo fazem o quê?",
+    "resposta": "Pulam por cima de bebês",
+    "curiosidade": "A ideia é livrar as crianças do pecado e das doenças.",
+    "fonte": "https://en.wikipedia.org/wiki/El_Colacho"
+  },
+  {
+    "id": "carregar-esposa",
+    "categoria": "Festas e esportes",
+    "pergunta": "Na corrida britânica de carregar a esposa de 2009, qual foi o prêmio dos vencedores?",
+    "resposta": "O peso do casal em cerveja",
+    "curiosidade": "Deu 120 kg.",
+    "fonte": "https://en.wikipedia.org/wiki/Wife-carrying"
+  },
+  {
+    "id": "sumo-com-bebes",
+    "categoria": "Festas e esportes",
+    "pergunta": "Num festival japonês, lutadores de sumô entram no ringue com bebês no colo. Quem ganha?",
+    "resposta": "O bebê que chorar primeiro",
+    "curiosidade": "Os lutadores fazem careta para ajudar.",
+    "fonte": "https://en.wikipedia.org/wiki/Nakizumo"
+  },
+  {
+    "id": "noite-em-oaxaca",
+    "categoria": "Festas e esportes",
+    "pergunta": "No dia 23 de dezembro, artistas de Oaxaca, no México, disputam um concurso de esculturas feitas de quê?",
+    "resposta": "Rabanete",
+    "curiosidade": "A festa se chama Noite dos Rabanetes.",
+    "fonte": "https://en.wikipedia.org/wiki/Night_of_the_Radishes"
+  }
 ]
