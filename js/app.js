@@ -1,6 +1,6 @@
-import { html, render, nothing, qrcode } from '../vendor/libs.js?v=2';
-import * as jogo from './jogo.js?v=2';
-import * as banco from './banco.js?v=2';
+import { html, render, nothing, qrcode } from '../vendor/libs.js?v=3';
+import * as jogo from './jogo.js?v=3';
+import * as banco from './banco.js?v=3';
 
 const raiz = document.getElementById('app');
 const guardado = {
@@ -20,7 +20,8 @@ let aviso = '';
 let ocupado = false;
 let menuAberto = false;
 let editando = false;
-let rascunho = { chave: '', texto: '' };
+const novoRascunho = (chave = '') => ({ chave, texto: '', blefes: ['', ''] });
+let rascunho = novoRascunho();
 let votoTocado = null;
 let homonimo = null;
 let nomeDigitado = guardado.ler('nome', '');
@@ -113,6 +114,7 @@ function entrarNaSala(e) {
     if (await banco.agir(codigo, (s) => jogo.entrar(s, id, nome))) return assumir(id);
     const igual = jogo.nomeEmUso(sala, nome);
     if (igual && !online(igual.id)) homonimo = igual;
+    else if (jogo.dueloFechado(sala)) aviso = 'Tem um duelo rolando nesta sala, e ele é só para 2. Peça o link de outra.';
     else aviso = 'Já tem alguém com esse nome na sala. Escolha outro.';
   });
 }
@@ -157,18 +159,28 @@ const PASSOS = ['Escolher', 'Escrever', 'Ler', 'Votar', 'Revelar'];
 const PASSO_DA_FASE = { escolha: 0, escrita: 1, conferencia: 2, leitura: 2, votacao: 3, revelacao: 4 };
 const CORES = ['#c93620', '#1f6f8b', '#8a5a00', '#7a4b94', '#2d7a4f', '#b0386b', '#3f58a8', '#6b5344'];
 
-const emRodada = () => sala.fase in PASSO_DA_FASE;
+const FASES_DUELO = ['dEscrita', 'dLeitura', 'dRevela'];
+const emRodada = () => sala.fase in PASSO_DA_FASE || FASES_DUELO.includes(sala.fase);
 
-const topo = () => html`
+/** Nomes das etapas da rodada e em qual delas a sala está. */
+function etapas() {
+  if (!jogo.emDuelo(sala)) return [PASSOS, PASSO_DA_FASE[sala.fase]];
+  const { ordemChefe, passo } = sala.rodada;
+  const leitores = jogo.jogadores(sala).sort((a, b) => (b.ordem === ordemChefe) - (a.ordem === ordemChefe));
+  return [['Escrever', ...leitores.map((j) => `${j.nome} lê`)], sala.fase === 'dEscrita' ? 0 : passo + 1];
+}
+
+function topo() {
+  const [nomesDasEtapas, agora] = emRodada() ? etapas() : [];
+  return html`
   <header class="topo">
     <span class="codigo">Sala ${codigo}</span>
-    ${emRodada() && sala.rodada.chefe === pid ? html`<span class="papel">Você é o chefe</span>` : nothing}
+    ${emRodada() && !jogo.emDuelo(sala) && sala.rodada.chefe === pid ? html`<span class="papel">Você é o chefe</span>` : nothing}
     <button class="menu" @click=${() => { menuAberto = true; desenhar(); }}>Menu</button>
   </header>
-  ${emRodada() ? html`<ol class="passos" aria-label="Etapas da rodada">${PASSOS.map((nome, i) => {
-    const agora = PASSO_DA_FASE[sala.fase];
-    return html`<li class=${i < agora ? 'feito' : ''} aria-current=${i === agora ? 'step' : nothing}>${nome}</li>`;
-  })}</ol>` : nothing}`;
+  ${emRodada() ? html`<ol class="passos" style="--etapas:${nomesDasEtapas.length}" aria-label="Etapas da rodada">${nomesDasEtapas.map((nome, i) =>
+    html`<li class=${i < agora ? 'feito' : ''} aria-current=${i === agora ? 'step' : nothing}>${nome}</li>`)}</ol>` : nothing}`;
+}
 
 const tela = (classe, corpo, acao = nothing) => html`
   <div class="tela ${classe}">
@@ -204,7 +216,18 @@ const progresso = (lista, feitos, verbo) => {
 
 const marcaEquipe = (e) => html`<i class="cor cor${e}" aria-hidden="true"></i>`;
 
-const comoJoga = () => html`<section class="regras"><h2>Como se joga</h2>
+const comoDuela = () => html`<section class="regras"><h2>Como é o duelo</h2>
+  <ol>
+    <li><b>Escrever.</b> Cada um recebe uma pergunta diferente, já com a verdade, e inventa duas mentiras para ela.</li>
+    <li><b>Ler.</b> Um lê em voz alta a sua pergunta e as três respostas numeradas.</li>
+    <li><b>Votar.</b> O outro vota no número que acha que é a verdade. Depois, invertem.</li>
+  </ol>
+  <ul class="tabela-pontos">
+    <li><b>+${jogo.PONTOS.duelo}</b> se você descobrir a verdade</li>
+    <li><b>+${jogo.PONTOS.duelo}</b> se o outro cair na sua mentira</li>
+  </ul></section>`;
+
+const comoJoga = () => (sala && jogo.emDuelo(sala) ? comoDuela() : html`<section class="regras"><h2>Como se joga</h2>
   <ol>
     <li><b>Escrever.</b> Aparece uma pergunta estranha. Todos inventam uma resposta que pareça verdade, até o chefe da rodada.</li>
     <li><b>Ler.</b> O chefe lê todas em voz alta, com um número para cada. A verdadeira está no meio.</li>
@@ -216,7 +239,8 @@ const comoJoga = () => html`<section class="regras"><h2>Como se joga</h2>
     <li><b>+${jogo.PONTOS.verdade}</b> se você votar na verdade</li>
     <li><b>+${jogo.PONTOS.escreveu}</b> se você escrever a própria verdade</li>
     <li><b>+${jogo.PONTOS.chefe}</b> para o chefe, se ninguém votar na verdade</li>
-  </ul></section>`;
+  </ul>
+  <p>São só dois? Criem a sala e escolham <strong>Duelo</strong>.</p></section>`);
 
 // ---------- telas fora da partida ----------
 
@@ -271,7 +295,7 @@ function espera() {
       @click=${() => agir(jogo.configurar, mudanca)}>${rotulo}</button>`;
   const pessoa = (j) => html`<li class=${online(j.id) ? '' : 'ausente'}>${avatar(j)}<span>${j.nome}${j.id === pid ? ' (você)' : ''}</span></li>`;
   return tela('espera', html`
-    ${tarefa(manda ? 'Chame a galera' : 'Você está na sala', manda
+    ${tarefa(manda ? 'Chame quem vai jogar' : 'Você está na sala', manda
       ? 'Cada pessoa aponta a câmera do celular para o código, ou abre o link que você mandar.'
       : `${nomeDe(sala.anfitriao)} começa a partida quando todos entrarem.`)}
     <section class="convite">
@@ -280,7 +304,7 @@ function espera() {
         ${botao('Mandar o link', convidar, { classe: 'vazado pequeno' })}</div>
     </section>
     <section><h2>Quem joga</h2>
-      ${equipes ? html`<div class="equipes">${Array.from({ length: equipes }, (_, e) => html`
+      ${jogo.emEquipes(sala) ? html`<div class="equipes">${Array.from({ length: equipes }, (_, e) => html`
           <div class="equipe borda${e}"><h3>${jogo.EQUIPES[e]}</h3>
             <ul>${jogo.jogadores(sala).filter((j) => j.equipe === e).map(pessoa)}</ul>
             ${sala.jogadores[pid].equipe === e ? nothing
@@ -288,11 +312,12 @@ function espera() {
           </div>`)}</div>`
         : html`<ul class="pessoas">${jogo.jogadores(sala).map(pessoa)}</ul>`}
     </section>
-    <section><h2>Cada um por si ou em equipes?</h2>
-      <div class="pilulas">${escolha('Cada um por si', 0, equipes, { equipes: 0 })}
+    <section><h2>Modo de jogo</h2>
+      <div class="pilulas modos">${escolha('Cada um por si', 0, equipes, { equipes: 0 })}
+        ${escolha('Duelo, só para 2', jogo.DUELO, equipes, { equipes: jogo.DUELO })}
         ${[2, 3, 4].map((n) => escolha(`${n} equipes`, n, equipes, { equipes: n }))}</div></section>
     <section><h2>Ganha quem chegar a</h2>
-      <div class="pilulas">${jogo.METAS.map((n) => escolha(`${n} pontos`, n, meta, { meta: n }))}</div>
+      <div class="pilulas">${(jogo.emDuelo(sala) ? jogo.METAS_DUELO : jogo.METAS).map((n) => escolha(`${n} pontos`, n, meta, { meta: n }))}</div>
     </section>
     ${comoJoga()}`,
   manda
@@ -459,10 +484,7 @@ function revelacao(chefe) {
     comando(passo + 1 === total ? 'Revelar a verdade' : 'Revelar a próxima'));
   }
   const escreveram = Object.keys(jogo.respostas(sala)).filter((id) => jogo.respostas(sala)[id].certa);
-  return tela(classe, html`<section class="revelado verdade">
-      <p class="cabeca"><b class="numero v${verdade.indice % CORES_VOLUME}">${verdade.indice + 1}</b><span class="carimbo">Verdade</span></p>
-      <p class="citacao">${pergunta.pergunta}</p>
-      <p class="texto">${verdade.texto}</p>${pergunta.curiosidade ? html`<p>${pergunta.curiosidade}</p>` : nothing}</section>
+  return tela(classe, html`${cartaoVerdade(verdade, pergunta)}
     <section class="resumo">
       ${verdade.votantes.length
         ? html`<p class="quem">${rostos(verdade.votantes)}<span>Votou na verdade: <strong>${nomes(verdade.votantes)}</strong></span></p>`
@@ -479,6 +501,8 @@ const MOTIVOS = [
   ['votos', (n) => `enganou ${plural(n, 'pessoa', 'pessoas')}`],
   ['escreveu', () => 'escreveu a verdade'],
   ['chefe', () => 'chefe, e ninguém votou na verdade'],
+  ['descobriu', () => 'descobriu a verdade'],
+  ['iludiu', () => 'enganou o outro'],
 ];
 
 function tabela() {
@@ -499,16 +523,17 @@ function tabela() {
 function placar() {
   const proximo = jogo.proximoChefe(sala);
   const eu = proximo.id === pid;
-  const pode = jogo.jogadores(sala).length >= 3;
   return tela('jogador', html`
     ${tarefa('Placar', `Ganha quem chegar a ${sala.config.meta} pontos.`)}
     ${jogo.empateNaMeta(sala) ? html`<p class="ordem">Empate no topo! Mais uma rodada para decidir.</p>` : nothing}
     ${tabela()}`,
-  !pode ? html`<p class="suave">Precisa de pelo menos 3 pessoas para continuar.</p>`
+  !jogo.daParaContinuar(sala)
+    ? html`<p class="suave">${jogo.emDuelo(sala) ? 'Falta a outra pessoa. Mande o link de novo ou voltem para a sala.' : 'Precisa de pelo menos 3 pessoas para continuar.'}</p>
+        ${botao('Voltar para a sala de espera', () => agir(jogo.voltarParaEspera), { classe: 'vazado' })}`
     : comanda(proximo.id)
-      ? html`<p class="suave">${eu ? 'Agora o chefe é você.' : `${proximo.nome} é o próximo chefe, mas está sem conexão.`}</p>
+      ? html`<p class="suave">${jogo.emDuelo(sala) ? 'Perguntas novas para os dois.' : eu ? 'Agora o chefe é você.' : `${proximo.nome} é o próximo chefe, mas está sem conexão.`}</p>
           ${botao('Começar a próxima rodada', () => agir(jogo.proximaRodada, perguntas))}`
-      : html`<p class="suave">${proximo.nome} é o próximo chefe e começa a rodada.</p>`);
+      : html`<p class="suave">${proximo.nome} ${jogo.emDuelo(sala) ? 'começa a próxima rodada.' : 'é o próximo chefe e começa a rodada.'}</p>`);
 }
 
 function fim() {
@@ -521,7 +546,96 @@ function fim() {
     : html`<p class="suave">${nomeDe(sala.anfitriao)} pode começar outra partida.</p>`);
 }
 
-const TELAS = { espera, escolha: escolhaDaPergunta, escrita, conferencia, leitura, votacao, revelacao, placar, fim };
+// ---------- telas do duelo ----------
+
+const adversario = (id) => jogo.jogadores(sala).find((j) => j.id !== id);
+
+const cartaoVerdade = (opcao, pergunta) => html`<section class="revelado verdade">
+  <p class="cabeca"><b class="numero v${opcao.indice % CORES_VOLUME}">${opcao.indice + 1}</b><span class="carimbo">Verdade</span></p>
+  <p class="citacao">${pergunta.pergunta}</p>
+  <p class="texto">${opcao.texto}</p>${pergunta.curiosidade ? html`<p>${pergunta.curiosidade}</p>` : nothing}</section>`;
+
+function enviarBlefes(e) {
+  e.preventDefault();
+  const problema = jogo.problemaDosBlefes(sala.rodada.opcoes[pid], rascunho.blefes);
+  if (problema) { aviso = problema; return desenhar(); }
+  tentar(async () => {
+    if (await banco.agir(codigo, (s) => jogo.enviarBlefes(s, pid, rascunho.blefes))) editando = false;
+  });
+}
+
+function dueloEscrita() {
+  const minha = sala.rodada.opcoes[pid];
+  const outro = adversario(pid).nome;
+  if (minha.blefe1 && !editando) {
+    const feitas = Object.fromEntries(Object.entries(sala.rodada.opcoes).filter(([, o]) => o.blefe1));
+    return tela('jogador', html`
+      ${tarefa(`Enviado! Agora espere ${outro}`, `Depois, ${sala.rodada.chefe === pid ? 'você lê' : `${outro} lê`} primeiro, em voz alta.`)}
+      <section class="enviada"><p>Suas mentiras</p><p class="texto">${minha.blefe1}</p><p class="texto">${minha.blefe2}</p>
+        <button class="ligacao" @click=${() => { rascunho.blefes = [minha.blefe1, minha.blefe2]; editando = true; desenhar(); }}>Mudar</button></section>
+      ${progresso(jogo.jogadores(sala), feitas, 'já enviaram')}`);
+  }
+  const campo = (i, rotulo) => html`<label class="campo">${rotulo}
+    <textarea rows="2" maxlength=${jogo.MAX_RESPOSTA} .value=${rascunho.blefes[i]}
+      @input=${(e) => { rascunho.blefes[i] = e.target.value; guardado.gravar('rascunho', rascunho); }}></textarea></label>`;
+  return tela('jogador', html`
+    ${tarefa('Invente duas mentiras', `Só você vê esta pergunta e a resposta. Depois, ${outro} tenta descobrir qual é a verdadeira.`)}
+    ${verbete(minha)}
+    <section class="segredo"><p>A verdade é</p><p class="texto">${minha.resposta}</p></section>
+    <form id="blefar" @submit=${enviarBlefes}>
+      ${campo(0, 'Primeira mentira')}${campo(1, 'Segunda mentira')}
+      <p class="suave">Capriche no tamanho e no jeito parecidos com os da verdade.</p>
+      <button class="botao" ?disabled=${ocupado}>Enviar</button>
+    </form>
+    ${minha.blefe1 ? nothing : botao('Trocar a pergunta', () => agir(jogo.trocarPergunta, pid, perguntas), { classe: 'vazado' })}`);
+}
+
+function dueloLeitura(leitor) {
+  const pergunta = sala.rodada.opcoes[sala.rodada.chefe];
+  const outro = adversario(pid).nome;
+  if (leitor) {
+    return tela('chefe', html`
+      ${tarefa(`Leia em voz alta para ${outro}`, 'Primeiro a pergunta. Depois, cada número com a resposta, tudo no mesmo tom.')}
+      ${verbete(pergunta)}
+      ${listaDoChefe()}`,
+    html`<p class="suave">${outro} vota pelo número, no celular.</p>`);
+  }
+  return tela('jogador', html`
+    ${tarefa('Qual número é a verdade?', `Escute ${outro} ler tudo. Depois, toque no número e confirme embaixo.`)}
+    <p class="citacao">${pergunta.pergunta}</p>
+    ${estante({ trancada: false })}`,
+  botao(votoTocado === null ? 'Escolha um número' : `Votar no número ${votoTocado + 1}`,
+    () => agir(jogo.votarDuelo, pid, votoTocado), { desligado: votoTocado === null }));
+}
+
+function dueloRevelacao(leitor) {
+  const { passo, chefe } = sala.rodada;
+  const pergunta = sala.rodada.opcoes[chefe];
+  const { votados, ignorados, verdade } = jogo.passosDaRevelacao(sala);
+  const outro = adversario(chefe);
+  const caiu = votados[0];
+  const primeira = passo === 0;
+  const quemToca = primeira ? outro.id : chefe;
+  const mais = html`<strong>+${jogo.PONTOS.duelo}</strong>`;
+  return tela(leitor ? 'chefe' : 'jogador', html`
+    ${tarefa(caiu ? `${outro.nome} caiu!` : `${outro.nome} descobriu!`)}
+    <p class="ganhou">${avatar(sala.jogadores[caiu ? chefe : outro.id])}<span>${mais} para ${caiu ? nomeDe(chefe) : outro.nome}</span></p>
+    ${caiu ? html`<section class="revelado blefe">
+      <p class="cabeca"><b class="numero v${caiu.indice % CORES_VOLUME}">${caiu.indice + 1}</b><span class="carimbo">Mentira</span></p>
+      <p class="texto">${caiu.texto}</p></section>` : nothing}
+    ${cartaoVerdade(verdade, pergunta)}
+    <section class="resumo"><h2>${caiu ? 'A outra mentira' : 'As mentiras'}</h2>
+      <ul>${ignorados.map((o) => html`<li><b>${o.indice + 1}</b> ${o.texto}</li>`)}</ul></section>`,
+  comanda(quemToca)
+    ? botao(!primeira ? 'Ver o placar' : quemToca === pid ? 'Agora eu leio' : `Agora ${outro.nome} lê`,
+      () => agir(jogo.avancarDuelo, passo))
+    : html`<p class="suave">${primeira ? `Agora é a vez de ${outro.nome} ler.` : `${nomeDe(chefe)} toca para ver o placar.`}</p>`);
+}
+
+const TELAS = {
+  dEscrita: dueloEscrita, dLeitura: dueloLeitura, dRevela: dueloRevelacao,
+  espera, escolha: escolhaDaPergunta, escrita, conferencia, leitura, votacao, revelacao, placar, fim,
+};
 
 function menu() {
   const manda = comanda(sala.anfitriao);
@@ -530,13 +644,13 @@ function menu() {
     <div class="painel" role="dialog" aria-modal="true" aria-label="Menu">
       <h2>Sala ${codigo}</h2>
       <ul class="pessoas-menu">${jogo.jogadores(sala).map((j) => html`<li class=${online(j.id) ? '' : 'ausente'}>
-        <span>${j.nome}${j.id === sala.rodada?.chefe && emRodada() ? ' · chefe' : ''}${online(j.id) ? '' : ' · sem conexão'}</span>
+        <span>${j.nome}${j.id === sala.rodada?.chefe && emRodada() && !jogo.emDuelo(sala) ? ' · chefe' : ''}${online(j.id) ? '' : ' · sem conexão'}</span>
         ${manda && j.id !== pid ? html`<button @click=${() => {
           if (confirm(`Tirar ${j.nome} da partida?`)) agir(jogo.remover, j.id);
         }}>Tirar</button>` : nothing}</li>`)}</ul>
       ${botao('Convidar mais gente', convidar)}
-      ${emRodada() ? botao('Anular a rodada e passar o chefe', () => {
-        if (!confirm('Anular esta rodada? Ninguém pontua e o próximo vira chefe.')) return;
+      ${emRodada() ? botao(jogo.emDuelo(sala) ? 'Anular a rodada' : 'Anular a rodada e passar o chefe', () => {
+        if (!confirm('Anular esta rodada? Ninguém pontua.')) return;
         menuAberto = false;
         agir(jogo.anularRodada);
       }, { classe: 'vazado' }) : nothing}
@@ -575,15 +689,15 @@ function aoMudarSala(nova) {
   }
   if (sala?.rodada && rascunho.chave !== chaveDaRodada()) {
     const salvo = guardado.ler('rascunho', null);
-    rascunho = salvo?.chave === chaveDaRodada() ? salvo : { chave: chaveDaRodada(), texto: '' };
+    rascunho = { ...novoRascunho(chaveDaRodada()), ...(salvo?.chave === chaveDaRodada() ? salvo : {}) };
   }
-  if (rodadaAntes !== chaveDaRodada() || sala?.fase !== 'votacao') votoTocado = null;
-  if (sala?.fase !== 'escrita') editando = false;
-  const vista = sala?.rodada?.pergunta?.id;
-  if (vista) {
-    const vistas = guardado.ler('vistas', []);
-    if (!vistas.includes(vista)) guardado.gravar('vistas', [...vistas, vista]);
-  }
+  if (rodadaAntes !== chaveDaRodada() || !['votacao', 'dLeitura'].includes(sala?.fase)) votoTocado = null;
+  if (!['escrita', 'dEscrita'].includes(sala?.fase)) editando = false;
+  // No duelo, os dois acabam conhecendo as duas perguntas da rodada.
+  const emTela = sala && jogo.emDuelo(sala)
+    ? Object.values(sala.rodada?.opcoes ?? {}).map((o) => o.id) : [sala?.rodada?.pergunta?.id].filter(Boolean);
+  const vistas = guardado.ler('vistas', []);
+  if (emTela.some((id) => !vistas.includes(id))) guardado.gravar('vistas', [...new Set([...vistas, ...emTela])]);
   desenhar();
 }
 

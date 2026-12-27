@@ -4,8 +4,12 @@
 export const MAX_RESPOSTA = 200;
 export const MAX_NOME = 16;
 export const METAS = [15, 25, 40, 60];
+export const METAS_DUELO = [6, 10, 16, 24];
+// O modo mora em config.equipes, que as regras do banco já aceitam de 0 a 4:
+// 0 é cada um por si, 1 é o duelo e 2 a 4 é o número de equipes.
+export const DUELO = 1;
 export const EQUIPES = ['Vermelha', 'Azul', 'Amarela', 'Roxa'];
-export const PONTOS = { voto: 1, verdade: 2, escreveu: 3, chefe: 3 };
+export const PONTOS = { voto: 1, verdade: 2, escreveu: 3, chefe: 3, duelo: 2 };
 
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const sortear = (n) => Math.floor(Math.random() * n);
@@ -36,7 +40,8 @@ const comparavel = (texto) =>
 export const jogadores = (sala) =>
   Object.entries(sala.jogadores ?? {}).map(([id, j]) => ({ id, ...j })).sort((a, b) => a.ordem - b.ordem);
 
-export const emEquipes = (sala) => sala.config.equipes > 0;
+export const emEquipes = (sala) => sala.config.equipes > DUELO;
+export const emDuelo = (sala) => sala.config.equipes === DUELO;
 export const respostas = (sala) => sala.rodada?.respostas ?? {};
 export const votos = (sala) => sala.rodada?.votos ?? {};
 
@@ -61,12 +66,25 @@ export const eleitores = (sala) =>
 /** O que falta para poder começar, ou null se está tudo certo. */
 export function impedimento(sala) {
   const todos = jogadores(sala);
-  if (!emEquipes(sala)) return todos.length < 3 ? 'Precisa de pelo menos 3 pessoas.' : null;
+  if (emDuelo(sala)) {
+    if (todos.length === 2) return null;
+    return todos.length < 2 ? 'Falta a outra pessoa entrar.' : `O duelo é só para 2, e vocês são ${todos.length}. Escolham outro modo.`;
+  }
+  if (!emEquipes(sala)) {
+    if (todos.length >= 3) return null;
+    return todos.length === 2 ? 'Precisa de pelo menos 3 pessoas. Se são só vocês dois, escolham Duelo.' : 'Precisa de pelo menos 3 pessoas.';
+  }
   for (let e = 0; e < sala.config.equipes; e++) {
     if (todos.filter((j) => j.equipe === e).length < 2) return 'Cada equipe precisa de pelo menos 2 pessoas.';
   }
   return null;
 }
+
+/** No meio da partida, a exigência é menor: uma equipe pode ficar desfalcada. */
+export const daParaContinuar = (sala) =>
+  (emDuelo(sala) ? jogadores(sala).length === 2 : jogadores(sala).length >= 3);
+
+export const dueloFechado = (sala) => emDuelo(sala) && sala.fase !== 'espera' && jogadores(sala).length >= 2;
 
 export function classificacao(sala) {
   const linhas = emEquipes(sala)
@@ -133,7 +151,7 @@ export function nomeEmUso(sala, nome) {
 }
 
 export function entrar(sala, pid, nome) {
-  if (sala.jogadores?.[pid] || nomeEmUso(sala, nome)) return undefined;
+  if (sala.jogadores?.[pid] || nomeEmUso(sala, nome) || dueloFechado(sala)) return undefined;
   const ordem = Math.max(0, ...jogadores(sala).map((j) => j.ordem)) + 1;
   sala.jogadores = { ...sala.jogadores, [pid]: { nome, ordem, pontos: 0, equipe: menorEquipe(sala) } };
   return sala;
@@ -148,7 +166,7 @@ export function remover(sala, pid) {
   if (sala.anfitriao === pid && resto.length) sala.anfitriao = resto[0].id;
   if (['escrita', 'conferencia'].includes(sala.fase) && sala.rodada.respostas) delete sala.rodada.respostas[pid];
   if (sala.rodada?.votos) delete sala.rodada.votos[pid];
-  if (eraChefe && !['espera', 'placar', 'fim'].includes(sala.fase)) return anularRodada(sala);
+  if ((eraChefe || emDuelo(sala)) && !['espera', 'placar', 'fim'].includes(sala.fase)) return anularRodada(sala);
   if (sala.fase === 'escrita') return talvezFecharEscrita(sala);
   if (sala.fase === 'votacao') return talvezFecharVotacao(sala);
   return sala;
@@ -157,7 +175,9 @@ export function remover(sala, pid) {
 export function configurar(sala, mudanca) {
   if (sala.fase !== 'espera') return undefined;
   const antes = sala.config.equipes;
+  const eraDuelo = emDuelo(sala);
   sala.config = { ...sala.config, ...mudanca };
+  if (emDuelo(sala) !== eraDuelo && !mudanca.meta) sala.config.meta = emDuelo(sala) ? 10 : 25;
   if (sala.config.equipes !== antes) {
     jogadores(sala).forEach((j, i) => { sala.jogadores[j.id].equipe = i % Math.max(sala.config.equipes, 1); });
   }
@@ -180,22 +200,23 @@ export function voltarParaEspera(sala) {
 
 // ---------- rodada ----------
 
-function sortearOpcoes(sala, banco) {
+function sortearPerguntas(sala, banco, n) {
   let livres = banco.filter((p) => !sala.usadas?.[p.id]);
-  if (livres.length < 3) {
+  if (livres.length < n) {
     sala.usadas = {};
     livres = banco;
   }
-  return embaralhar(livres).slice(0, 3)
+  return embaralhar(livres).slice(0, n)
     .map(({ id, pergunta, resposta, curiosidade = '' }) => ({ id, pergunta, resposta, curiosidade }));
 }
 
 function novaRodada(sala, banco) {
+  if (emDuelo(sala)) return novoDuelo(sala, banco);
   const chefe = proximoChefe(sala);
   sala.rodada = {
     numero: (sala.rodada?.numero ?? 0) + 1,
     chefe: chefe.id, ordemChefe: chefe.ordem,
-    opcoes: sortearOpcoes(sala, banco),
+    opcoes: sortearPerguntas(sala, banco, 3),
   };
   sala.fase = 'escolha';
   return sala;
@@ -208,7 +229,7 @@ export function comecar(sala, banco) {
 
 export function sortearOutras(sala, banco) {
   if (sala.fase !== 'escolha') return undefined;
-  sala.rodada.opcoes = sortearOpcoes(sala, banco);
+  sala.rodada.opcoes = sortearPerguntas(sala, banco, 3);
   return sala;
 }
 
@@ -327,6 +348,10 @@ export function avancarRevelacao(sala, passoAtual) {
     sala.rodada.passo = passoAtual + 1;
     return sala;
   }
+  return fecharRodada(sala);
+}
+
+function fecharRodada(sala) {
   for (const j of jogadores(sala)) {
     const n = totalGanho(sala, j.id);
     sala.jogadores[j.id].pontos += n;
@@ -340,7 +365,7 @@ export function avancarRevelacao(sala, passoAtual) {
 }
 
 export function proximaRodada(sala, banco) {
-  if (sala.fase !== 'placar') return undefined;
+  if (sala.fase !== 'placar' || !daParaContinuar(sala)) return undefined;
   return novaRodada(sala, banco);
 }
 
@@ -351,4 +376,77 @@ export function anularRodada(sala) {
   sala.rodada = { numero, ordemChefe };
   sala.fase = 'placar';
   return sala;
+}
+
+// ---------- duelo ----------
+// Cada um recebe uma pergunta com a verdade e inventa duas mentiras. Um lê e o
+// outro vota; depois invertem. rodada.opcoes guarda a pergunta e os blefes de
+// cada jogador, rodada.chefe é quem está lendo e rodada.passo é a vez (0 ou 1).
+
+function novoDuelo(sala, banco) {
+  const chefe = proximoChefe(sala);
+  const sorteadas = sortearPerguntas(sala, banco, 2);
+  sala.rodada = {
+    numero: (sala.rodada?.numero ?? 0) + 1,
+    chefe: chefe.id, ordemChefe: chefe.ordem, passo: 0,
+    opcoes: Object.fromEntries(jogadores(sala).map((j, i) => [j.id, sorteadas[i]])),
+  };
+  sala.usadas = { ...sala.usadas, [sorteadas[0].id]: true, [sorteadas[1].id]: true };
+  sala.fase = 'dEscrita';
+  return sala;
+}
+
+export function trocarPergunta(sala, pid, banco) {
+  if (sala.fase !== 'dEscrita' || !sala.rodada.opcoes[pid] || sala.rodada.opcoes[pid].blefe1) return undefined;
+  const emJogo = Object.values(sala.rodada.opcoes).map((o) => o.id);
+  const [nova] = sortearPerguntas(sala, banco.filter((p) => !emJogo.includes(p.id)), 1);
+  sala.rodada.opcoes[pid] = nova;
+  sala.usadas = { ...sala.usadas, [nova.id]: true };
+  return sala;
+}
+
+/** O que há de errado com as duas mentiras, ou null se estão boas. */
+export function problemaDosBlefes(pergunta, [a, b]) {
+  if (!a.trim() || !b.trim()) return 'Escreva as duas mentiras antes de enviar.';
+  const verdade = comparavel(pergunta.resposta);
+  if (comparavel(a) === verdade || comparavel(b) === verdade) return 'Uma delas é igual à verdade. Invente outra.';
+  return arrumarTexto(a).toLowerCase() === arrumarTexto(b).toLowerCase() ? 'As duas mentiras estão iguais. Mude uma.' : null;
+}
+
+export function enviarBlefes(sala, pid, blefes) {
+  const minha = sala.fase === 'dEscrita' && sala.rodada.opcoes[pid];
+  if (!minha || problemaDosBlefes(minha, blefes)) return undefined;
+  [minha.blefe1, minha.blefe2] = blefes.map((t) => arrumarTexto(t).slice(0, MAX_RESPOSTA));
+  return Object.values(sala.rodada.opcoes).every((o) => o.blefe1) ? abrirVez(sala) : sala;
+}
+
+function abrirVez(sala) {
+  const { chefe, opcoes } = sala.rodada;
+  const { resposta, blefe1, blefe2 } = opcoes[chefe];
+  sala.rodada.lista = embaralhar([
+    { texto: arrumarTexto(resposta), verdade: true },
+    ...[blefe1, blefe2].map((texto) => ({ texto, verdade: false, autores: { [chefe]: true } })),
+  ]);
+  delete sala.rodada.votos;
+  sala.fase = 'dLeitura';
+  return sala;
+}
+
+export function votarDuelo(sala, pid, indice) {
+  const { chefe, lista, ganhos = {} } = sala.rodada ?? {};
+  if (sala.fase !== 'dLeitura' || pid === chefe || !sala.jogadores[pid] || !lista[indice]) return undefined;
+  const [quem, motivo] = lista[indice].verdade ? [pid, 'descobriu'] : [chefe, 'iludiu'];
+  sala.rodada.votos = { [pid]: indice };
+  sala.rodada.ganhos = { ...ganhos, [quem]: { ...ganhos[quem], [motivo]: PONTOS.duelo } };
+  sala.fase = 'dRevela';
+  return sala;
+}
+
+/** Depois da primeira revelação, invertem os papéis. Depois da segunda, vem o placar. */
+export function avancarDuelo(sala, passoAtual) {
+  if (sala.fase !== 'dRevela' || sala.rodada.passo !== passoAtual) return undefined;
+  if (passoAtual > 0) return fecharRodada(sala);
+  sala.rodada.passo = 1;
+  sala.rodada.chefe = jogadores(sala).find((j) => j.id !== sala.rodada.chefe).id;
+  return abrirVez(sala);
 }

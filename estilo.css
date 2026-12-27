@@ -78,6 +78,9 @@ footer .suave { text-align: center; }
 .pessoas li { padding: .4rem .85rem .4rem .45rem; border-radius: 8px; background: var(--cartao); font-weight: 650; }
 .ausente { opacity: .55; }
 .pilulas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+.modos { grid-template-columns: repeat(6, 1fr); }
+.modos .pilula { grid-column: span 2; }
+.modos .pilula:nth-child(-n+2) { grid-column: span 3; }
 .pilula { min-height: 46px; border: 2px solid var(--traco); border-radius: 10px; background: var(--cartao); font-weight: 650; }
 .pilula[aria-pressed=true] { background: var(--verde); border-color: var(--verde); color: #fff; }
 .pilula:disabled { cursor: default; }
@@ -90,8 +93,9 @@ footer .suave { text-align: center; }
 
 /* rodada */
 .topo .papel { padding: .1rem .6rem; border-radius: 6px; background: var(--amarelo); color: var(--tinta); font-weight: 750; }
-.passos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: 100%; max-width: 34rem; margin: 0 auto; padding: .75rem 1.25rem 0; }
+.passos { display: grid; grid-template-columns: repeat(var(--etapas), minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 34rem; margin: 0 auto; padding: .75rem 1.25rem 0; }
 .passos li { padding-top: .35rem; border-top: 5px solid var(--traco); color: var(--apagado); font-size: .8125rem; font-weight: 600; }
+.passos li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .passos .feito { border-color: var(--texto); }
 .passos [aria-current] { border-color: var(--destaque); color: var(--texto); font-weight: 800; }
 .tarefa { gap: .5rem; }
@@ -153,6 +157,7 @@ footer .suave { text-align: center; }
 .verdade .numero { background: var(--verde); color: #fff; }
 .carimbo { padding: .15rem .7rem; border: 3px solid currentColor; border-radius: 6px; color: var(--vermelho); font-weight: 850; font-size: 1.4rem; transform: rotate(-4deg); }
 .verdade .carimbo { color: var(--verde); }
+.ganhou { display: flex; align-items: center; gap: .7rem; font-size: 1.25rem; font-weight: 650; }
 .quem { display: flex; align-items: center; gap: .7rem; }
 .rostos { flex: none; display: flex; }
 .rostos .avatar + .avatar { margin-left: -.7rem; }

@@ -11,7 +11,11 @@ Jogo de blefe para jogar com os amigos, cada um no seu celular, inspirado no Jog
 | Escrever a verdade (a pessoa não vota nessa rodada) | 3 |
 | Chefe, se ninguém votar na verdade | 3 |
 
-Ganha quem chegar à meta sozinho na frente. Com empate no topo, joga-se mais uma rodada. Em equipes, os pontos dos membros somam e ninguém vota no blefe do colega. São pelo menos 3 pessoas, ou 2 por equipe.
+Ganha quem chegar à meta sozinho na frente. Com empate no topo, joga-se mais uma rodada. Em equipes, os pontos dos membros somam e ninguém vota no blefe do colega. São pelo menos 3 pessoas, ou 2 por equipe. Para 2 pessoas, há o Duelo.
+
+## Duelo, para 2 pessoas
+
+Cada um recebe uma pergunta diferente, já com a verdade, e inventa duas mentiras. Um lê a pergunta e as três respostas numeradas, e o outro vota no número. Depois invertem. Descobrir a verdade vale 2 pontos; se o outro cair na mentira, os 2 pontos são de quem inventou.
 
 ## Colocar no ar
 

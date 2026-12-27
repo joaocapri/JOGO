@@ -197,6 +197,48 @@ try {
   await celulares.Bruno.getByText('Agora o chefe é você.').waitFor();
   await foto(celulares.Bruno, '14-placar-equipes');
 
+  // Duelo até o fim: Eva sempre descobre e sempre engana, então vence por 4 a 0 em cada rodada.
+  const eva = await celular('Eva', site);
+  await tocar(eva, 'Criar sala');
+  await tocar(eva, 'Duelo, só para 2');
+  await foto(eva, '15-duelo-espera');
+  const igor = await celular('Igor', eva.url());
+  await tocar(igor, 'Entrar na sala');
+  await tocar(eva, /^6 pontos/);
+  await tocar(eva, 'Começar a partida');
+  const ler = async (leitor, eleitor, acerta) => {
+    await leitor.getByText('Leia em voz alta para').waitFor();
+    const lidos = await leitor.locator('.ler li span').allInnerTexts();
+    assert.equal(lidos.length, 3);
+    const alvo = lidos.findIndex((t) => t.startsWith('Mentira') !== acerta);
+    await eleitor.locator('.volume').nth(alvo).click();
+    const corpo = await eleitor.locator('main').innerText();
+    for (const t of lidos) assert.ok(!corpo.includes(t), 'o duelo não pode mostrar os textos a quem vota');
+    await foto(leitor, '17-duelo-leitura');
+    await foto(eleitor, '18-duelo-voto');
+    await tocar(eleitor, /^Votar no número/);
+  };
+  for (let n = 1; n <= 2; n++) {
+    for (const p of [eva, igor]) {
+      if (n === 1) await tocar(p, 'Trocar a pergunta');
+      await p.getByLabel('Primeira mentira').fill('mentira um');
+      await p.getByLabel('Segunda mentira').fill('mentira dois');
+    }
+    await foto(eva, '16-duelo-escrita');
+    await Promise.all([tocar(eva, 'Enviar'), tocar(igor, 'Enviar')]);
+    const [primeiro, segundo] = n === 1 ? [eva, igor] : [igor, eva];
+    await ler(primeiro, segundo, segundo === eva);
+    await primeiro.locator('.revelado.verdade').waitFor();
+    await foto(primeiro, `19-duelo-revelacao-${n}`);
+    await tocar(segundo, 'Agora eu leio');
+    await ler(segundo, primeiro, primeiro === eva);
+    await tocar(segundo, 'Ver o placar');
+    if (n === 1) await tocar(igor, 'Começar a próxima rodada');
+  }
+  await igor.getByText('Eva venceu!').waitFor();
+  assert.equal(await igor.locator('.placar li', { hasText: 'Eva' }).locator('strong').innerText(), '8');
+  await foto(igor, '20-duelo-fim');
+
   // As regras barram leitura da lista de salas, apagar sala e campos estranhos.
   const codigo = link.split('#')[1];
   const pedir = (caminho, opcoes) => fetch(`${bancoUrl}/${caminho}.json?ns=demo-blefopedia-default-rtdb`, opcoes).then((r) => r.status);

@@ -1,5 +1,5 @@
 // Conversa com o Realtime Database: cada sala fica em salas/CODIGO.
-import { initializeApp, getDatabase, ref, onValue, runTransaction, onDisconnect, set, goOffline, goOnline } from '../vendor/libs.js?v=2';
+import { initializeApp, getDatabase, ref, onValue, runTransaction, onDisconnect, set, goOffline, goOnline } from '../vendor/libs.js?v=3';
 import { urlDoBanco } from './config.js';
 
 export const configurado = Boolean(urlDoBanco);

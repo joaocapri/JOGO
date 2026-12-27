@@ -156,3 +156,53 @@ test('não começa com pouca gente', () => {
   assert.equal(j.comecar(salaCom(2), banco), undefined);
   assert.equal(j.comecar(salaCom(3, { equipes: 2 }), banco), undefined);
 });
+
+const duelo = (config = {}) => j.comecar(salaCom(2, { equipes: j.DUELO, ...config }), banco);
+
+test('duelo: cada um com sua pergunta, lê um de cada vez, e os 2 pontos vão para quem descobriu ou enganou', () => {
+  let s = duelo();
+  assert.notEqual(s.rodada.opcoes.p1.id, s.rodada.opcoes.p2.id);
+  s = j.enviarBlefes(s, 'p1', ['aa', 'bb']);
+  assert.equal(s.fase, 'dEscrita');
+  s = j.enviarBlefes(s, 'p2', ['cc', 'dd']);
+  assert.equal(s.rodada.lista.length, 3);
+  assert.equal(j.votarDuelo(structuredClone(s), 'p1', 0), undefined);
+  s = j.votarDuelo(s, 'p2', indiceDe(s, 'p1')); // p2 cai
+  assert.equal(j.avancarDuelo(structuredClone(s), 1), undefined);
+  s = j.avancarDuelo(s, 0);
+  assert.equal(s.rodada.chefe, 'p2');
+  assert.equal(s.rodada.votos, undefined);
+  s = j.avancarDuelo(j.votarDuelo(s, 'p1', indiceDe(s)), 1); // p1 descobre
+  assert.equal(s.fase, 'placar');
+  assert.deepEqual(j.jogadores(s).map((x) => x.pontos), [4, 0]);
+  assert.equal(j.proximaRodada(s, banco).rodada.chefe, 'p2');
+});
+
+test('duelo recusa mentira vazia, repetida ou igual à verdade', () => {
+  const s = duelo();
+  const { resposta } = s.rodada.opcoes.p1;
+  for (const ruim of [['aa', ' '], ['aa', 'AA.'], [resposta.toUpperCase(), 'bb']]) {
+    assert.equal(j.enviarBlefes(structuredClone(s), 'p1', ruim), undefined);
+  }
+});
+
+test('duelo troca a pergunta só antes de enviar, sem repetir as que estão em jogo', () => {
+  let s = duelo();
+  const antes = Object.values(s.rodada.opcoes).map((o) => o.id);
+  s = j.trocarPergunta(s, 'p1', banco);
+  assert.ok(!antes.includes(s.rodada.opcoes.p1.id));
+  s = j.enviarBlefes(s, 'p1', ['aa', 'bb']);
+  assert.equal(j.trocarPergunta(s, 'p1', banco), undefined);
+});
+
+test('duelo é para exatamente 2 e muda a meta sugerida', () => {
+  assert.equal(j.comecar(salaCom(3, { equipes: j.DUELO }), banco), undefined);
+  assert.equal(salaCom(2, { equipes: j.DUELO }).config.meta, 10);
+  assert.equal(j.configurar(salaCom(2, { equipes: j.DUELO }), { equipes: 0 }).config.meta, 25);
+  let s = duelo();
+  assert.equal(j.entrar(structuredClone(s), 'p3', 'P3'), undefined);
+  s = j.remover(s, 'p2');
+  assert.equal(s.fase, 'placar');
+  assert.equal(j.proximaRodada(structuredClone(s), banco), undefined);
+  assert.equal(j.entrar(s, 'p3', 'P3').jogadores.p3.nome, 'P3');
+});
