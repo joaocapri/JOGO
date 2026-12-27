@@ -1,0 +1,169 @@
+// Partida completa com vários celulares simulados, contra o emulador do Firebase
+// e com as regras de segurança reais. Rode com: npm run test:partida
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { chromium } from 'playwright';
+
+const raiz = join(import.meta.dirname, '..');
+const telas = join(import.meta.dirname, 'telas');
+mkdirSync(telas, { recursive: true });
+const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const bancoUrl = 'http://127.0.0.1:9000';
+
+const servidor = createServer((req, res) => {
+  const caminho = normalize(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html');
+  try {
+    const corpo = caminho === '/js/config.js'
+      ? `export const urlDoBanco = '${bancoUrl}/?ns=demo-blefopedia-default-rtdb';`
+      : readFileSync(join(raiz, caminho));
+    res.writeHead(200, { 'content-type': tipos[extname(caminho)] ?? 'text/plain' }).end(corpo);
+  } catch { res.writeHead(404).end(); }
+}).listen(0);
+const site = `http://127.0.0.1:${servidor.address().port}/`;
+
+const navegador = await chromium.launch();
+const erros = [];
+const celulares = {};
+
+async function celular(nome, endereco) {
+  const contexto = await navegador.newContext({ viewport: { width: 390, height: 760 }, locale: 'pt-BR' });
+  const p = await contexto.newPage();
+  p.setDefaultTimeout(8000);
+  p.on('pageerror', (e) => erros.push(`${nome}: ${e}`));
+  p.on('console', (m) => m.type() === 'error' && erros.push(`${nome}: ${m.text()}`));
+  p.on('dialog', (d) => d.accept());
+  await p.goto(endereco);
+  await p.getByLabel('Seu nome').fill(nome);
+  celulares[nome] = p;
+  return p;
+}
+const tocar = (p, nome) => p.getByRole('button', { name: nome }).click();
+const foto = async (p, nome) => {
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nome} estoura a largura`);
+  await p.screenshot({ path: join(telas, `${nome}.png`), animations: 'disabled' });
+};
+
+async function rodada(chefe, outros, n, fotos) {
+  const c = celulares[chefe];
+  await c.getByText('Você é o chefe').waitFor();
+  if (fotos) await foto(c, '03-escolha');
+  await c.locator('.carta').first().click();
+  for (const [i, nome] of outros.entries()) {
+    const p = celulares[nome];
+    await p.locator('textarea').fill(`blefe de ${nome} na rodada ${n}`);
+    if (fotos && i === 0) await foto(p, '04-escrita');
+    // Enquanto o último escreve, os envios dos outros não podem apagar o texto dele.
+    if (i === outros.length - 1) assert.equal(await p.locator('textarea').inputValue(), `blefe de ${nome} na rodada ${n}`);
+  }
+  // Todos enviam ao mesmo tempo, para exercitar as transações concorrentes.
+  await Promise.all(outros.map((nome) => tocar(celulares[nome], 'Enviar resposta')));
+  await c.getByText('Alguém acertou?').waitFor();
+  if (fotos) await foto(c, '05-conferencia');
+  await tocar(c, 'Ir para a leitura');
+  await c.getByText('Leia tudo em voz alta').waitFor();
+  assert.equal(await c.locator('.ler li').count(), outros.length + 1);
+  if (fotos) await foto(c, '06-leitura');
+  await tocar(c, 'Já li, abrir votação');
+  await Promise.all(outros.map(async (nome, i) => {
+    const p = celulares[nome];
+    // O primeiro cai no blefe do segundo; os outros caem no do primeiro.
+    await p.locator('.opcao', { hasText: `de ${outros[i === 0 ? 1 : 0]} na` }).click();
+    if (fotos && i === 0) await foto(p, '07-votacao');
+    await tocar(p, /^Votar na/);
+  }));
+  await tocar(c, 'Começar a revelação');
+  await c.getByText('Invenção de').waitFor();
+  if (fotos) await foto(celulares[outros[0]], '08-blefe');
+  await tocar(c, 'Revelar a próxima');
+  await tocar(c, 'Revelar a verdade');
+  await c.locator('.revelado.verdade').waitFor();
+  if (fotos) await foto(c, '09-verdade');
+  await tocar(c, 'Ver o placar');
+}
+
+try {
+  const ana = await celular('Ana', site);
+  await foto(ana, '01-inicio');
+  await tocar(ana, 'Criar sala');
+  await ana.locator('.convite').waitFor();
+  const link = ana.url();
+  for (const nome of ['Bruno', 'Clara', 'Davi']) await celular(nome, link);
+  for (const [i, n] of ['Bruno', 'Clara', 'Davi'].entries()) {
+    await tocar(celulares[n], 'Entrar na sala');
+    await ana.locator('.pessoas li').nth(i + 1).waitFor(); // a ordem de entrada é a ordem dos chefes
+  }
+  await tocar(ana, '15 pontos');
+  await foto(ana, '02-espera');
+
+  // Individual: cada rodada dá 3 ao chefe, 2 ao primeiro votado e 1 ao segundo.
+  await tocar(ana, 'Começar a partida');
+  const ordem = ['Ana', 'Bruno', 'Clara', 'Davi'];
+  const pontos = Object.fromEntries(ordem.map((n) => [n, 0]));
+  for (let n = 1; ; n++) {
+    const chefe = ordem[(n - 1) % 4];
+    const outros = ordem.filter((x) => x !== chefe);
+    await rodada(chefe, outros, n, n === 1);
+    pontos[chefe] += 3; pontos[outros[0]] += 2; pontos[outros[1]] += 1;
+    const [a, b] = Object.values(pontos).sort((x, y) => y - x);
+    await ana.locator('.placar').waitFor();
+    for (const nome of ordem) {
+      const linha = ana.locator('.placar li', { hasText: nome });
+      assert.equal(await linha.locator('strong').innerText(), String(pontos[nome]), `pontos de ${nome} na rodada ${n}`);
+    }
+    if (n === 1) await foto(ana, '10-placar');
+    if (n === 2) {
+      // Recarregar mantém a pessoa; entrar de outro celular com o mesmo nome recupera o lugar.
+      await ana.reload();
+      await ana.locator('.placar').waitFor();
+      await celulares.Davi.context().close();
+      const davi = await celular('Davi', link);
+      await davi.waitForTimeout(500);
+      await tocar(davi, 'Entrar na sala');
+      await tocar(davi, 'Sim, sou eu');
+      await davi.locator('.placar').waitFor();
+    }
+    if (a >= 15 && a > b) break;
+    await tocar(celulares[ordem[n % 4]], 'Próxima rodada');
+  }
+  await ana.getByText('venceu').waitFor();
+  await foto(ana, '11-fim');
+
+  // Em equipes, com o chefe anulando a rodada pelo menu.
+  await tocar(ana, 'Jogar de novo');
+  await tocar(ana, '2 equipes');
+  await ana.locator('.equipe').first().waitFor();
+  await foto(ana, '12-equipes');
+  await tocar(ana, 'Começar a partida');
+  await ana.locator('.carta').first().click();
+  for (const n of ['Bruno', 'Clara', 'Davi']) {
+    await celulares[n].locator('textarea').fill(`equipe ${n}`);
+    await tocar(celulares[n], 'Enviar resposta');
+  }
+  await tocar(ana, 'Ir para a leitura');
+  await tocar(ana, 'Já li, abrir votação');
+  await celulares.Bruno.getByText('Blefe da sua equipe').waitFor();
+  await tocar(ana, 'Menu');
+  await foto(ana, '13-menu');
+  await tocar(ana, 'Anular a rodada e passar o chefe');
+  await celulares.Bruno.getByText('Você é o próximo chefe.').waitFor();
+  await foto(celulares.Bruno, '14-placar-equipes');
+
+  // As regras barram leitura da lista de salas, apagar sala e campos estranhos.
+  const codigo = link.split('#')[1];
+  const pedir = (caminho, opcoes) => fetch(`${bancoUrl}/${caminho}.json?ns=demo-blefopedia-default-rtdb`, opcoes).then((r) => r.status);
+  assert.equal(await pedir('salas'), 401);
+  assert.equal(await pedir(`salas/${codigo}`, { method: 'DELETE' }), 401);
+  assert.equal(await pedir(`salas/${codigo}/lixo`, { method: 'PUT', body: '"x"' }), 401);
+
+  assert.deepEqual(erros, []);
+  console.log('Partida completa sem erros.');
+} catch (e) {
+  for (const [n, p] of Object.entries(celulares)) await p.screenshot({ path: join(telas, `falha-${n}.png`) }).catch(() => {});
+  console.error(e, erros);
+  process.exitCode = 1;
+} finally {
+  await navegador.close();
+  servidor.close();
+}

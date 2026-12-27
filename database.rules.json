@@ -1,0 +1,58 @@
+{
+  "rules": {
+    "salas": {
+      "$codigo": {
+        ".read": "$codigo.matches(/^[A-Z]{4}$/)",
+        ".write": "$codigo.matches(/^[A-Z]{4}$/) && newData.hasChildren(['criadaEm', 'fase', 'config', 'anfitriao'])",
+        "criadaEm": { ".validate": "newData.isNumber()" },
+        "fase": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "anfitriao": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "config": {
+          "meta": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200" },
+          "equipes": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4" },
+          "$outro": { ".validate": false }
+        },
+        "jogadores": {
+          "$pid": {
+            ".validate": "$pid.length <= 20 && newData.hasChildren(['nome', 'ordem', 'pontos'])",
+            "nome": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+            "ordem": { ".validate": "newData.isNumber()" },
+            "pontos": { ".validate": "newData.isNumber()" },
+            "equipe": { ".validate": "newData.isNumber()" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "pontosEquipe": { "$e": { ".validate": "$e.length <= 2 && newData.isNumber()" } },
+        "presenca": { "$pid": { ".validate": "$pid.length <= 20 && newData.isBoolean()" } },
+        "usadas": { "$id": { ".validate": "$id.length <= 60 && newData.isBoolean()" } },
+        "rodada": {
+          "numero": { ".validate": "newData.isNumber()" },
+          "chefe": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "ordemChefe": { ".validate": "newData.isNumber()" },
+          "passo": { ".validate": "newData.isNumber()" },
+          "opcoes": { "$i": { "$campo": { ".validate": "newData.isString() && newData.val().length <= 600" } } },
+          "pergunta": { "$campo": { ".validate": "newData.isString() && newData.val().length <= 600" } },
+          "respostas": {
+            "$pid": {
+              "texto": { ".validate": "newData.isString() && newData.val().length <= 200" },
+              "certa": { ".validate": "newData.isBoolean()" },
+              "$outro": { ".validate": false }
+            }
+          },
+          "lista": {
+            "$i": {
+              "texto": { ".validate": "newData.isString() && newData.val().length <= 300" },
+              "verdade": { ".validate": "newData.isBoolean()" },
+              "autores": { "$pid": { ".validate": "newData.isBoolean()" } },
+              "$outro": { ".validate": false }
+            }
+          },
+          "votos": { "$pid": { ".validate": "newData.isNumber()" } },
+          "ganhos": { "$pid": { "$motivo": { ".validate": "newData.isNumber()" } } },
+          "$outro": { ".validate": false }
+        },
+        "$outro": { ".validate": false }
+      }
+    }
+  }
+}
