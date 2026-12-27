@@ -1,6 +1,6 @@
-import { html, render, nothing, qrcode } from '../vendor/libs.js';
-import * as jogo from './jogo.js';
-import * as banco from './banco.js';
+import { html, render, nothing, qrcode } from '../vendor/libs.js?v=2';
+import * as jogo from './jogo.js?v=2';
+import * as banco from './banco.js?v=2';
 
 const raiz = document.getElementById('app');
 const guardado = {
@@ -42,12 +42,20 @@ async function tentar(fn) {
   ocupado = true;
   aviso = '';
   desenhar();
+  // Sem resposta em alguns segundos, a conexão pode ter morrido sem avisar.
+  const demora = setTimeout(() => {
+    aviso = 'A internet está lenta. Tentando de novo…';
+    banco.reconectar();
+    desenhar();
+  }, 5000);
   try {
     await fn();
+    if (aviso.startsWith('A internet')) aviso = '';
   } catch (e) {
     console.error(e);
     aviso = 'Não deu para enviar. Confira a internet e tente de novo.';
   }
+  clearTimeout(demora);
   ocupado = false;
   desenhar();
 }
@@ -139,22 +147,32 @@ function enviarResposta(e) {
   if (!rascunho.texto.trim()) { aviso = 'Escreva alguma coisa antes de enviar.'; return desenhar(); }
   tentar(async () => {
     if (await banco.agir(codigo, (s) => jogo.responder(s, pid, rascunho.texto))) editando = false;
-    else aviso = 'O chefe já fechou as respostas.';
+    else aviso = 'O chefe já seguiu sem esperar. Você vota nesta rodada mesmo assim.';
   });
 }
 
 // ---------- peças ----------
 
+const PASSOS = ['Escolher', 'Escrever', 'Ler', 'Votar', 'Revelar'];
+const PASSO_DA_FASE = { escolha: 0, escrita: 1, conferencia: 2, leitura: 2, votacao: 3, revelacao: 4 };
+const CORES = ['#c93620', '#1f6f8b', '#8a5a00', '#7a4b94', '#2d7a4f', '#b0386b', '#3f58a8', '#6b5344'];
+
+const emRodada = () => sala.fase in PASSO_DA_FASE;
+
 const topo = () => html`
   <header class="topo">
     <span class="codigo">Sala ${codigo}</span>
-    ${sala.rodada?.numero ? html`<span>Rodada ${sala.rodada.numero}</span>` : nothing}
+    ${emRodada() && sala.rodada.chefe === pid ? html`<span class="papel">Você é o chefe</span>` : nothing}
     <button class="menu" @click=${() => { menuAberto = true; desenhar(); }}>Menu</button>
-  </header>`;
+  </header>
+  ${emRodada() ? html`<ol class="passos" aria-label="Etapas da rodada">${PASSOS.map((nome, i) => {
+    const agora = PASSO_DA_FASE[sala.fase];
+    return html`<li class=${i < agora ? 'feito' : ''} aria-current=${i === agora ? 'step' : nothing}>${nome}</li>`;
+  })}</ol>` : nothing}`;
 
 const tela = (classe, corpo, acao = nothing) => html`
   <div class="tela ${classe}">
-    ${pid && sala ? topo() : nothing}
+    ${pid && sala?.jogadores?.[pid] ? topo() : nothing}
     ${conectado ? nothing : html`<p class="faixa" role="status">Sem conexão. Tentando voltar…</p>`}
     <main>${corpo}</main>
     ${aviso || acao !== nothing ? html`<footer>
@@ -164,18 +182,41 @@ const tela = (classe, corpo, acao = nothing) => html`
 const botao = (texto, acao, { classe = '', desligado = false } = {}) => html`
   <button class="botao ${classe}" ?disabled=${desligado || ocupado} @click=${acao}>${texto}</button>`;
 
-const verbete = (p) => html`
-  <section class="verbete"><p class="categoria">A pergunta</p><h1>${p.pergunta}</h1></section>`;
+/** Abre cada tela dizendo o que a pessoa faz agora. */
+const tarefa = (titulo, explicacao) => html`
+  <section class="tarefa"><h1>${titulo}</h1>${explicacao ? html`<p>${explicacao}</p>` : nothing}</section>`;
 
-const quemFalta = (lista, feitos, rotulo) => {
-  const faltam = lista.filter((j) => feitos[j.id] === undefined);
-  return html`<section class="faltam">
-    <p><strong>${lista.length - faltam.length} de ${lista.length}</strong> ${rotulo}</p>
-    ${faltam.length ? html`<p class="suave">Falta ${nomes(faltam.map((j) => j.id))}</p>` : nothing}
-  </section>`;
+const verbete = (p) => html`<section class="verbete"><h2>${p.pergunta}</h2></section>`;
+
+const avatar = (j) => html`<i class="avatar" style="--cor:${CORES[(j.ordem - 1) % CORES.length]}" aria-hidden="true">${[...j.nome][0].toLocaleUpperCase('pt-BR')}</i>`;
+
+/** Mostra quem já fez a parte dele e quem ainda falta. */
+const progresso = (lista, feitos, verbo) => {
+  const n = lista.filter((j) => feitos[j.id] !== undefined).length;
+  return html`<section class="progresso">
+    <p><strong>${n} de ${lista.length}</strong> ${verbo}</p>
+    <ul>${lista.map((j) => {
+      const fez = feitos[j.id] !== undefined;
+      return html`<li class=${fez ? 'fez' : ''}>${avatar(j)}<span>${j.nome}</span>
+        <small>${fez ? 'pronto' : online(j.id) ? 'falta' : 'sem conexão'}</small></li>`;
+    })}</ul></section>`;
 };
 
 const marcaEquipe = (e) => html`<i class="cor cor${e}" aria-hidden="true"></i>`;
+
+const comoJoga = () => html`<section class="regras"><h2>Como se joga</h2>
+  <ol>
+    <li><b>Escrever.</b> Aparece uma pergunta estranha. Todos inventam uma resposta que pareça verdade, até o chefe da rodada.</li>
+    <li><b>Ler.</b> O chefe lê todas em voz alta, com um número para cada. A verdadeira está no meio.</li>
+    <li><b>Votar.</b> Os outros votam no número que acham que é a verdade.</li>
+    <li><b>Revelar.</b> O jogo mostra quem enganou quem. Na próxima rodada, o chefe muda.</li>
+  </ol>
+  <ul class="tabela-pontos">
+    <li><b>+${jogo.PONTOS.voto}</b> por pessoa que cair na sua mentira</li>
+    <li><b>+${jogo.PONTOS.verdade}</b> se você votar na verdade</li>
+    <li><b>+${jogo.PONTOS.escreveu}</b> se você escrever a própria verdade</li>
+    <li><b>+${jogo.PONTOS.chefe}</b> para o chefe, se ninguém votar na verdade</li>
+  </ul></section>`;
 
 // ---------- telas fora da partida ----------
 
@@ -192,25 +233,27 @@ const inicio = () => tela('inicio', html`
   ${banco.configurado ? html`
     <form @submit=${criarSala}>${campoNome()}<button class="botao" ?disabled=${ocupado}>Criar sala</button></form>
     <form class="linha" @submit=${irParaSala}>
-      <label class="campo">Código da sala
+      <label class="campo">Código de uma sala
         <input name="codigo" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false"
           .value=${codigoDigitado} @input=${(e) => { codigoDigitado = e.target.value; }}></label>
       <button class="botao vazado">Entrar</button>
     </form>` : html`
-    <p class="aviso">Falta ligar o banco de dados que sincroniza os celulares. O passo a passo está no README do projeto.</p>`}`);
+    <p class="aviso">Falta ligar o banco de dados que sincroniza os celulares. O passo a passo está no README do projeto.</p>`}
+  ${comoJoga()}`);
 
 const salaInexistente = () => tela('inicio', html`${lombadas}
   <p class="lema">Não existe nenhuma sala ${codigo}. Confira o código com quem criou.</p>
   ${botao('Voltar ao início', () => { location.hash = ''; })}`);
 
 const entrada = () => tela('inicio', html`${lombadas}
-  <h1>Sala ${codigo}</h1>
-  <p class="lema">${jogo.jogadores(sala).length ? `Na sala: ${nomes(jogo.jogadores(sala).map((j) => j.id))}.` : 'A sala está vazia.'}</p>
+  <h1>Entrar na sala ${codigo}</h1>
+  <p class="lema">${jogo.jogadores(sala).length ? `Já estão aqui: ${nomes(jogo.jogadores(sala).map((j) => j.id))}.` : 'A sala está vazia.'}</p>
   ${homonimo ? html`
     <p>${homonimo.nome} já está nesta partida, mas sem conexão. É você voltando?</p>
     ${botao('Sim, sou eu', () => tentar(() => assumir(homonimo.id)))}
     ${botao('Não, vou usar outro nome', () => { homonimo = null; desenhar(); }, { classe: 'vazado' })}` : html`
-    <form @submit=${entrarNaSala}>${campoNome()}<button class="botao" ?disabled=${ocupado}>Entrar na sala</button></form>`}`);
+    <form @submit=${entrarNaSala}>${campoNome()}<button class="botao" ?disabled=${ocupado}>Entrar na sala</button></form>`}
+  ${comoJoga()}`);
 
 function codigoQr() {
   const q = qrcode(0, 'M');
@@ -226,12 +269,15 @@ function espera() {
   const escolha = (rotulo, valor, atual, mudanca) => html`
     <button class="pilula" aria-pressed=${valor === atual} ?disabled=${!manda || ocupado}
       @click=${() => agir(jogo.configurar, mudanca)}>${rotulo}</button>`;
-  const pessoa = (j) => html`<li class=${online(j.id) ? '' : 'ausente'}>${j.nome}${j.id === pid ? ' (você)' : ''}</li>`;
+  const pessoa = (j) => html`<li class=${online(j.id) ? '' : 'ausente'}>${avatar(j)}<span>${j.nome}${j.id === pid ? ' (você)' : ''}</span></li>`;
   return tela('espera', html`
+    ${tarefa(manda ? 'Chame a galera' : 'Você está na sala', manda
+      ? 'Cada pessoa aponta a câmera do celular para o código, ou abre o link que você mandar.'
+      : `${nomeDe(sala.anfitriao)} começa a partida quando todos entrarem.`)}
     <section class="convite">
       <img src=${codigoQr()} alt="QR code para entrar na sala" width="132" height="132">
       <div><p>Código da sala</p><strong>${codigo}</strong>
-        ${botao('Convidar', convidar, { classe: 'vazado pequeno' })}</div>
+        ${botao('Mandar o link', convidar, { classe: 'vazado pequeno' })}</div>
     </section>
     <section><h2>Quem joga</h2>
       ${equipes ? html`<div class="equipes">${Array.from({ length: equipes }, (_, e) => html`
@@ -242,117 +288,149 @@ function espera() {
           </div>`)}</div>`
         : html`<ul class="pessoas">${jogo.jogadores(sala).map(pessoa)}</ul>`}
     </section>
-    <section><h2>Pontuação</h2>
-      <div class="pilulas">${escolha('Individual', 0, equipes, { equipes: 0 })}
-        ${[2, 3, 4].map((n) => escolha(`${n} equipes`, n, equipes, { equipes: n }))}</div>
-      <p class="rotulo">Ganha quem chegar a</p>
+    <section><h2>Cada um por si ou em equipes?</h2>
+      <div class="pilulas">${escolha('Cada um por si', 0, equipes, { equipes: 0 })}
+        ${[2, 3, 4].map((n) => escolha(`${n} equipes`, n, equipes, { equipes: n }))}</div></section>
+    <section><h2>Ganha quem chegar a</h2>
       <div class="pilulas">${jogo.METAS.map((n) => escolha(`${n} pontos`, n, meta, { meta: n }))}</div>
-    </section>`,
+    </section>
+    ${comoJoga()}`,
   manda
     ? html`${falta ? html`<p class="suave">${falta}</p>` : nothing}
         ${botao('Começar a partida', () => agir(jogo.comecar, perguntas), { desligado: Boolean(falta) })}`
-    : html`<p class="suave">${falta ?? `${nomeDe(sala.anfitriao)} começa a partida quando todos entrarem.`}</p>`);
+    : falta ? html`<p class="suave">${falta}</p>` : nothing);
 }
 
 // ---------- telas da rodada ----------
 
+const CORES_VOLUME = 4;
+
+/**
+ * A estante: cada resposta é um volume numerado. Quem vota só vê o número,
+ * porque o jeito de escrever entregaria a verdade.
+ */
+function estante({ trancada }) {
+  const n = sala.rodada.lista.length;
+  const colunas = n <= 4 ? n : n <= 6 || n % 4 === 1 ? 3 : 4; // evita um volume sozinho na última prateleira
+  return html`<div class="estante ${trancada ? 'trancada' : ''}" style="--colunas:${colunas}" role="group" aria-label="Números das respostas">
+    ${sala.rodada.lista.map((o, i) => {
+      const presa = jogo.opcaoBloqueada(sala, pid, o);
+      const dono = o.autores?.[pid] ? 'sua' : 'da equipe';
+      return html`<button class="volume v${i % CORES_VOLUME}" aria-pressed=${votoTocado === i}
+        aria-label=${`Número ${i + 1}${presa ? `, ${dono}` : ''}`} ?disabled=${trancada || presa || ocupado}
+        @click=${() => { votoTocado = i; desenhar(); }}><b>${i + 1}</b>${presa ? html`<small>${dono}</small>` : nothing}</button>`;
+    })}</div>`;
+}
+
+const listaDoChefe = () => html`<ol class="ler">${sala.rodada.lista.map((o, i) => html`
+  <li><b class="v${i % CORES_VOLUME}">${i + 1}</b><span>${o.texto}</span></li>`)}</ol>`;
+
 function escolhaDaPergunta(chefe) {
   if (!chefe) {
-    return tela('aguardar', html`<h1>${nomeDe(sala.rodada.chefe)} é o chefe da rodada</h1>
-      <p>Está escolhendo a pergunta. Prepare a cara de pau.</p>`);
+    return tela('aguardar', html`${avatar(sala.jogadores[sala.rodada.chefe])}
+      ${tarefa(`${nomeDe(sala.rodada.chefe)} é o chefe desta rodada`, 'Está escolhendo a pergunta, que já aparece aqui. Prepare a cara de pau.')}`);
   }
-  return tela('chefe', html`<h1>Você é o chefe</h1>
-    <p>Escolha a pergunta que vai render os melhores blefes. Só você vê as respostas.</p>
+  return tela('chefe', html`
+    ${tarefa('Escolha a pergunta', 'Toque na que deve render as melhores mentiras. Você também vai responder, então a verdade fica escondida por enquanto.')}
     ${sala.rodada.opcoes.map((o) => html`
-      <button class="carta" ?disabled=${ocupado} @click=${() => agir(jogo.escolher, o.id)}>
-        <span class="pergunta">${o.pergunta}</span><span class="resposta">${o.resposta}</span></button>`)}`,
+      <button class="carta" ?disabled=${ocupado} @click=${() => agir(jogo.escolher, o.id)}>${o.pergunta}</button>`)}`,
   botao('Sortear outras três', () => agir(jogo.sortearOutras, perguntas), { classe: 'vazado' }));
 }
 
 function escrita(chefe) {
   const p = sala.rodada.pergunta;
-  const quem = jogo.escritores(sala);
+  const quem = jogo.jogadores(sala);
   const feitas = jogo.respostas(sala);
-  if (chefe) {
-    const alguma = Object.keys(feitas).length > 0;
-    return tela('chefe', html`<p class="ordem">Leia a pergunta em voz alta</p>${verbete(p)}
-      <p class="segredo">Verdade, só para você: <strong>${p.resposta}</strong></p>
-      ${quemFalta(quem, feitas, 'já responderam')}`,
-    alguma ? botao('Fechar sem esperar os outros', () => {
-      if (confirm('Fechar agora? Quem não enviou fica sem blefe nesta rodada.')) agir(jogo.fecharEscrita);
+  const minha = feitas[pid];
+  const classe = chefe ? 'chefe' : 'jogador';
+  if (minha && !editando) {
+    return tela(classe, html`
+      ${tarefa('Enviado! Agora espere os outros', chefe
+        ? 'Quando todos enviarem, você vai ver a verdade e ler as respostas em voz alta.'
+        : `Quando todos enviarem, ${nomeDe(sala.rodada.chefe)} vai ler as respostas em voz alta.`)}
+      <section class="enviada"><p>Sua resposta</p><p class="texto">${minha.texto}</p>
+        <button class="ligacao" @click=${() => { rascunho.texto = minha.texto; editando = true; desenhar(); }}>Mudar</button></section>
+      ${progresso(quem, feitas, 'já enviaram')}`,
+    chefe ? botao('Seguir sem quem falta', () => {
+      if (confirm('Seguir agora? Quem não enviou fica sem resposta nesta rodada.')) agir(jogo.fecharEscrita);
     }, { classe: 'vazado' }) : nothing);
   }
-  const minha = feitas[pid];
-  if (minha && !editando) {
-    return tela('jogador', html`${verbete(p)}
-      <section class="enviada"><p class="rotulo">Você respondeu</p><p class="texto">${minha.texto}</p></section>
-      ${quemFalta(quem, feitas, 'já responderam')}`,
-    botao('Mudar minha resposta', () => { rascunho.texto = minha.texto; editando = true; desenhar(); }, { classe: 'vazado' }));
-  }
-  return tela('jogador', html`${verbete(p)}
+  return tela(classe, html`
+    ${chefe ? html`<p class="ordem">Leia a pergunta em voz alta para todos:</p>` : nothing}
+    ${verbete(p)}
     <form id="responder" @submit=${enviarResposta}>
-      <label class="campo">Seu blefe, ou a verdade se você souber
+      <label class="campo"><span class="titulo-campo">Invente uma resposta que pareça verdade</span>
         <textarea rows="3" maxlength=${jogo.MAX_RESPOSTA} .value=${rascunho.texto}
           @input=${(e) => { rascunho.texto = e.target.value; guardado.gravar('rascunho', rascunho); }}></textarea></label>
-      <button class="botao" ?disabled=${ocupado}>Enviar resposta</button>
+      <p class="suave">Acha que sabe a verdade? Escreva: acertar vale ${jogo.PONTOS.escreveu} pontos.</p>
+      <button class="botao" ?disabled=${ocupado}>Enviar</button>
     </form>`);
 }
 
 function conferencia(chefe) {
   const p = sala.rodada.pergunta;
   if (!chefe) {
-    return tela('aguardar', html`<h1>Respostas fechadas</h1>
-      <p>${nomeDe(sala.rodada.chefe)} está conferindo e já vai ler tudo em voz alta.</p>`);
+    return tela('aguardar', html`${avatar(sala.jogadores[sala.rodada.chefe])}
+      ${tarefa('Todos responderam', `${nomeDe(sala.rodada.chefe)} está conferindo se alguém acertou e já começa a ler. Guarde o celular e escute.`)}`);
   }
-  return tela('chefe', html`<h1>Alguém acertou?</h1>
-    <p>Marque quem escreveu a verdade com outras palavras. A pessoa ganha ${jogo.PONTOS.escreveu} pontos e não vota.</p>
-    <p class="segredo">A verdade: <strong>${p.resposta}</strong></p>
-    <ul class="conferir">${Object.entries(jogo.respostas(sala)).map(([id, r]) => html`<li>
-      <label><input type="checkbox" .checked=${r.certa} ?disabled=${ocupado}
-        @change=${(e) => agir(jogo.marcarCerta, id, e.target.checked)}>
-        <span>${r.texto}</span></label></li>`)}</ul>`,
-  botao('Ir para a leitura', () => agir(jogo.montarLeitura)));
+  const lista = Object.entries(jogo.respostas(sala));
+  const n = lista.filter(([, r]) => r.certa).length;
+  return tela('chefe', html`
+    ${tarefa('Alguém acertou?', 'Só você está vendo a verdade. Compare com o que escreveram:')}
+    <section class="segredo"><p>A verdade é</p><p class="texto">${p.resposta}</p></section>
+    <p>Toque <strong>somente</strong> nas respostas que dizem a mesma coisa, mesmo com outras palavras. Se nenhuma disser, é só continuar.</p>
+    <ul class="conferir">${lista.map(([id, r]) => html`<li>
+      <button aria-pressed=${r.certa} ?disabled=${ocupado} @click=${() => agir(jogo.marcarCerta, id, !r.certa)}>
+        <span>${r.texto}${id === pid ? html`<small>Sua resposta</small>` : nothing}</span>
+        <em>${r.certa ? 'Acertou' : 'Mentira'}</em></button></li>`)}</ul>`,
+  botao(n ? `${plural(n, 'pessoa acertou', 'pessoas acertaram')}, continuar` : 'Ninguém acertou, continuar',
+    () => agir(jogo.montarLeitura)));
 }
 
 function leitura(chefe) {
   if (!chefe) {
-    return tela('aguardar', html`<h1>Ouça com atenção</h1>
-      <p>${nomeDe(sala.rodada.chefe)} vai ler todas as respostas. Uma delas é verdadeira.</p>
-      <p class="citacao">${sala.rodada.pergunta.pergunta}</p>`);
+    return tela('jogador', html`
+      ${tarefa('Escute e guarde os números', `${nomeDe(sala.rodada.chefe)} está lendo em voz alta. Uma destas respostas é a verdade.`)}
+      <p class="citacao">${sala.rodada.pergunta.pergunta}</p>
+      ${estante({ trancada: true })}`,
+    html`<p class="suave">A votação abre aqui quando a leitura acabar.</p>`);
   }
-  return tela('chefe', html`<p class="ordem">Leia tudo em voz alta, sem rir</p>
+  return tela('chefe', html`
+    ${tarefa('Leia em voz alta', 'Diga o número e depois a resposta, sem rir. Os outros não veem os textos: vão votar pelo número que ouvirem.')}
     <p class="citacao">${sala.rodada.pergunta.pergunta}</p>
-    <ol class="ler">${sala.rodada.lista.map((o, i) => html`<li><b>${i + 1}</b><span>${o.texto}</span></li>`)}</ol>`,
-  botao('Já li, abrir votação', () => agir(jogo.abrirVotacao)));
+    ${listaDoChefe()}`,
+  botao('Já li todas, abrir a votação', () => agir(jogo.abrirVotacao)));
 }
 
 function votacao(chefe) {
   const eleitores = jogo.eleitores(sala);
   const votos = jogo.votos(sala);
   const voto = votos[pid];
-  const vota = eleitores.some((j) => j.id === pid);
-  if (chefe || !vota || voto !== undefined) {
-    const titulo = chefe ? 'Votação aberta' : vota ? 'Voto registrado' : 'Nesta você não vota';
-    return tela(chefe ? 'chefe' : 'jogador', html`<h1>${titulo}</h1>
-      ${!chefe && jogo.respostas(sala)[pid]?.certa ? html`<p>Você escreveu a verdade. Guarde segredo!</p>` : nothing}
-      ${voto !== undefined ? html`<section class="enviada"><p class="rotulo">Você votou na ${voto + 1}</p>
-        <p class="texto">${sala.rodada.lista[voto].texto}</p></section>` : nothing}
-      ${quemFalta(eleitores, votos, 'já votaram')}
-      ${chefe ? html`<ol class="ler menor">${sala.rodada.lista.map((o, i) => html`<li><b>${i + 1}</b><span>${o.texto}</span></li>`)}</ol>` : nothing}`,
-    chefe && Object.keys(votos).length ? botao('Encerrar sem esperar os outros', () => {
+  if (chefe) {
+    return tela('chefe', html`
+      ${tarefa('A votação está aberta', 'Os outros estão votando no celular. Se alguém esqueceu uma resposta, leia de novo.')}
+      ${progresso(eleitores, votos, 'já votaram')}
+      ${listaDoChefe()}`,
+    Object.keys(votos).length ? botao('Encerrar sem quem falta', () => {
       if (confirm('Encerrar a votação agora?')) agir(jogo.fecharVotacao);
     }, { classe: 'vazado' }) : nothing);
   }
-  return tela('jogador', html`<p class="citacao">${sala.rodada.pergunta.pergunta}</p>
-    <h1>Qual é a verdade?</h1>
-    <div class="opcoes" role="group" aria-label="Respostas">${sala.rodada.lista.map((o, i) => {
-      const minha = o.autores?.[pid];
-      const presa = jogo.opcaoBloqueada(sala, pid, o);
-      return html`<button class="opcao" aria-pressed=${votoTocado === i} ?disabled=${presa || ocupado}
-        @click=${() => { votoTocado = i; desenhar(); }}><b>${i + 1}</b>
-        <span>${o.texto}${presa ? html`<small>${minha ? 'Seu blefe' : 'Blefe da sua equipe'}</small>` : nothing}</span></button>`;
-    })}</div>`,
-  botao(votoTocado === null ? 'Escolha uma resposta' : `Votar na ${votoTocado + 1}`,
+  if (voto !== undefined) {
+    return tela('jogador', html`${tarefa(`Você votou no número ${voto + 1}`, 'Quando todos votarem, começa a revelação.')}
+      ${progresso(eleitores, votos, 'já votaram')}`);
+  }
+  if (!eleitores.some((j) => j.id === pid)) {
+    return tela('jogador', html`
+      ${jogo.respostas(sala)[pid]?.certa
+        ? tarefa('Você escreveu a verdade!', `São ${jogo.PONTOS.escreveu} pontos garantidos. Como já sabe a resposta, você não vota. Disfarce.`)
+        : tarefa('Nesta rodada você não vota', 'Faltaram mentiras de outras pessoas, e só sobraria a verdade para você escolher.')}
+      ${progresso(eleitores, votos, 'já votaram')}`);
+  }
+  return tela('jogador', html`
+    ${tarefa('Qual número é a verdade?', 'Toque no número e confirme embaixo.')}
+    <p class="citacao">${sala.rodada.pergunta.pergunta}</p>
+    ${estante({ trancada: false })}`,
+  botao(votoTocado === null ? 'Escolha um número' : `Votar no número ${votoTocado + 1}`,
     () => agir(jogo.votar, pid, votoTocado), { desligado: votoTocado === null }));
 }
 
@@ -362,53 +440,58 @@ function revelacao(chefe) {
   const total = votados.length + 1;
   const manda = comanda(sala.rodada.chefe);
   const comando = (texto) => (manda ? botao(texto, () => agir(jogo.avancarRevelacao, passo))
-    : html`<p class="suave">${nomeDe(sala.rodada.chefe)} está revelando.</p>`);
+    : html`<p class="suave">${nomeDe(sala.rodada.chefe)} toca para continuar.</p>`);
   const classe = chefe ? 'chefe' : 'jogador';
+  const rostos = (ids) => html`<span class="rostos">${ids.map((id) => sala.jogadores[id] && avatar(sala.jogadores[id]))}</span>`;
 
   if (passo === 0) {
-    return tela(classe, html`<h1>Votos fechados</h1><p class="citacao">${pergunta.pergunta}</p>
-      <p>Hora de descobrir quem caiu no blefe de quem.</p>`, comando('Começar a revelação'));
+    return tela(classe, html`${tarefa('Todos votaram', chefe
+      ? 'Vá revelando uma por uma. A verdade fica por último.' : 'Hora de descobrir quem enganou quem. Olhe para a tela.')}
+      <p class="citacao">${pergunta.pergunta}</p>`, comando('Começar a revelação'));
   }
   if (passo < total) {
     const o = votados[passo - 1];
-    return tela(classe, html`<section class="revelado blefe" data-passo=${passo}>
-        <p class="carimbo">Blefe</p><p class="texto">${o.indice + 1}. ${o.texto}</p>
-        <p class="autor">Invenção de <strong>${nomes(o.autores)}</strong></p>
-        <p>Enganou ${nomes(o.votantes)}</p></section>`,
+    return tela(classe, html`<section class="revelado blefe">
+        <p class="cabeca"><b class="numero v${o.indice % CORES_VOLUME}">${o.indice + 1}</b><span class="carimbo">Mentira</span></p>
+        <p class="texto">${o.texto}</p>
+        <p class="quem">${rostos(o.autores)}<span>Inventada por <strong>${nomes(o.autores)}</strong></span></p>
+        <p class="quem">${rostos(o.votantes)}<span>Enganou <strong>${nomes(o.votantes)}</strong></span></p></section>`,
     comando(passo + 1 === total ? 'Revelar a verdade' : 'Revelar a próxima'));
   }
   const escreveram = Object.keys(jogo.respostas(sala)).filter((id) => jogo.respostas(sala)[id].certa);
   return tela(classe, html`<section class="revelado verdade">
-      <p class="carimbo">Verdade</p><p class="citacao">${pergunta.pergunta}</p>
+      <p class="cabeca"><b class="numero v${verdade.indice % CORES_VOLUME}">${verdade.indice + 1}</b><span class="carimbo">Verdade</span></p>
+      <p class="citacao">${pergunta.pergunta}</p>
       <p class="texto">${verdade.texto}</p>${pergunta.curiosidade ? html`<p>${pergunta.curiosidade}</p>` : nothing}</section>
     <section class="resumo">
-      ${verdade.votantes.length ? html`<p><strong>Acertou no voto:</strong> ${nomes(verdade.votantes)}</p>`
+      ${verdade.votantes.length
+        ? html`<p class="quem">${rostos(verdade.votantes)}<span>Votou na verdade: <strong>${nomes(verdade.votantes)}</strong></span></p>`
         : html`<p><strong>Ninguém votou na verdade.</strong>${ganhos[sala.rodada.chefe]?.chefe
             ? ` ${nomeDe(sala.rodada.chefe)} ganha ${jogo.PONTOS.chefe} pontos como chefe.` : ''}</p>`}
-      ${escreveram.length ? html`<p><strong>Já sabia:</strong> ${nomes(escreveram)}</p>` : nothing}
+      ${escreveram.length ? html`<p class="quem">${rostos(escreveram)}<span>Escreveu a verdade: <strong>${nomes(escreveram)}</strong></span></p>` : nothing}
       ${ignorados.length ? html`<h2>Não enganaram ninguém</h2><ul>${ignorados.map((o) =>
-        html`<li>${o.texto} <small>${nomes(o.autores)}</small></li>`)}</ul>` : nothing}
+        html`<li><b>${o.indice + 1}</b> ${o.texto} <small>${nomes(o.autores)}</small></li>`)}</ul>` : nothing}
     </section>`, comando('Ver o placar'));
 }
 
 const MOTIVOS = [
   ['verdade', () => 'votou na verdade'],
-  ['votos', (n) => `enganou ${n}`],
+  ['votos', (n) => `enganou ${plural(n, 'pessoa', 'pessoas')}`],
   ['escreveu', () => 'escreveu a verdade'],
-  ['chefe', () => 'ninguém acertou'],
+  ['chefe', () => 'chefe, e ninguém votou na verdade'],
 ];
 
 function tabela() {
   const { meta } = sala.config;
   const porque = (id) => MOTIVOS.filter(([m]) => sala.rodada.ganhos?.[id]?.[m])
-    .map(([m, texto]) => texto(sala.rodada.ganhos[id][m])).join(', ');
+    .map(([m, texto]) => `+${sala.rodada.ganhos[id][m]} ${texto(sala.rodada.ganhos[id][m])}`).join(', ');
   return html`<ol class="placar">${jogo.classificacao(sala).map((l) => html`
     <li class=${l.id === pid ? 'eu' : ''}>
-      <div class="nome">${l.equipe !== undefined && jogo.emEquipes(sala) ? marcaEquipe(l.equipe) : nothing}<span>${l.nome}</span>
+      <div class="nome">${l.membros ? marcaEquipe(l.equipe) : avatar(l)}<span>${l.nome}</span>
         ${l.ganho ? html`<em>+${l.ganho}</em>` : nothing}<strong>${l.pontos}</strong></div>
       <div class="barra"><i style="width:${Math.min(100, (l.pontos / meta) * 100)}%"></i></div>
       ${l.membros
-        ? html`<small>${l.membros.map((j) => `${j.nome} ${jogo.totalGanho(sala, j.id) ? `+${jogo.totalGanho(sala, j.id)}` : '0'}`).join(' · ')}</small>`
+        ? html`<small>${l.membros.map((j) => `${j.nome} +${jogo.totalGanho(sala, j.id)}`).join(' · ')}</small>`
         : porque(l.id) ? html`<small>${porque(l.id)}</small>` : nothing}
     </li>`)}</ol>`;
 }
@@ -417,21 +500,22 @@ function placar() {
   const proximo = jogo.proximoChefe(sala);
   const eu = proximo.id === pid;
   const pode = jogo.jogadores(sala).length >= 3;
-  return tela('jogador', html`<h1>Placar</h1><p>Ganha quem chegar a ${sala.config.meta} pontos.</p>
+  return tela('jogador', html`
+    ${tarefa('Placar', `Ganha quem chegar a ${sala.config.meta} pontos.`)}
     ${jogo.empateNaMeta(sala) ? html`<p class="ordem">Empate no topo! Mais uma rodada para decidir.</p>` : nothing}
     ${tabela()}`,
   !pode ? html`<p class="suave">Precisa de pelo menos 3 pessoas para continuar.</p>`
     : comanda(proximo.id)
-      ? html`<p class="suave">${eu ? 'Você é o próximo chefe.' : `${proximo.nome} é o próximo chefe, mas está sem conexão.`}</p>
-          ${botao('Próxima rodada', () => agir(jogo.proximaRodada, perguntas))}`
+      ? html`<p class="suave">${eu ? 'Agora o chefe é você.' : `${proximo.nome} é o próximo chefe, mas está sem conexão.`}</p>
+          ${botao('Começar a próxima rodada', () => agir(jogo.proximaRodada, perguntas))}`
       : html`<p class="suave">${proximo.nome} é o próximo chefe e começa a rodada.</p>`);
 }
 
 function fim() {
   const v = jogo.classificacao(sala)[0];
-  return tela('chefe fim', html`<p class="ordem">Fim de jogo</p>
-    <h1>${v.nome} venceu</h1>
-    <p>${v.membros ? `${nomes(v.membros.map((j) => j.id))}: mentira em equipe.` : 'A maior autoridade em coisas que não existem.'}</p>
+  return tela('chefe fim', html`
+    ${tarefa(`${v.nome} venceu!`, v.membros
+      ? `${nomes(v.membros.map((j) => j.id))}: mentira em equipe.` : 'A maior autoridade em coisas que não existem.')}
     ${tabela()}`,
   comanda(sala.anfitriao) ? botao('Jogar de novo', () => agir(jogo.voltarParaEspera))
     : html`<p class="suave">${nomeDe(sala.anfitriao)} pode começar outra partida.</p>`);
@@ -441,24 +525,24 @@ const TELAS = { espera, escolha: escolhaDaPergunta, escrita, conferencia, leitur
 
 function menu() {
   const manda = comanda(sala.anfitriao);
-  const emRodada = !['espera', 'placar', 'fim'].includes(sala.fase);
   const fechar = () => { menuAberto = false; desenhar(); };
   return html`<div class="cortina" @click=${(e) => { if (e.target === e.currentTarget) fechar(); }}>
     <div class="painel" role="dialog" aria-modal="true" aria-label="Menu">
       <h2>Sala ${codigo}</h2>
       <ul class="pessoas-menu">${jogo.jogadores(sala).map((j) => html`<li class=${online(j.id) ? '' : 'ausente'}>
-        <span>${j.nome}${j.id === sala.rodada?.chefe && emRodada ? ' · chefe' : ''}${online(j.id) ? '' : ' · sem conexão'}</span>
+        <span>${j.nome}${j.id === sala.rodada?.chefe && emRodada() ? ' · chefe' : ''}${online(j.id) ? '' : ' · sem conexão'}</span>
         ${manda && j.id !== pid ? html`<button @click=${() => {
           if (confirm(`Tirar ${j.nome} da partida?`)) agir(jogo.remover, j.id);
         }}>Tirar</button>` : nothing}</li>`)}</ul>
       ${botao('Convidar mais gente', convidar)}
-      ${emRodada ? botao('Anular a rodada e passar o chefe', () => {
+      ${emRodada() ? botao('Anular a rodada e passar o chefe', () => {
         if (!confirm('Anular esta rodada? Ninguém pontua e o próximo vira chefe.')) return;
         menuAberto = false;
         agir(jogo.anularRodada);
       }, { classe: 'vazado' }) : nothing}
       ${botao('Sair da sala', sair, { classe: 'vazado' })}
       ${botao('Fechar', fechar, { classe: 'vazado' })}
+      ${comoJoga()}
     </div></div>`;
 }
 
@@ -529,16 +613,31 @@ function abrirPeloEndereco() {
 }
 
 // A tela não apaga enquanto a pessoa espera a vez dela.
+let telaAcesa = null;
 async function manterTelaAcesa() {
-  if (document.visibilityState !== 'visible' || !codigo) return;
-  try { await navigator.wakeLock?.request('screen'); } catch { /* economia de bateria */ }
+  if (document.visibilityState !== 'visible' || !codigo || (telaAcesa && !telaAcesa.released)) return;
+  try { telaAcesa = await navigator.wakeLock?.request('screen'); } catch { /* economia de bateria */ }
+}
+
+// Celular bloqueado ou em outro app perde a conexão sem perceber e ficaria
+// parado na tela antiga. Ao voltar, abre uma conexão nova.
+let escondidoDesde = null;
+function aoMudarVisibilidade() {
+  if (document.visibilityState !== 'visible') {
+    escondidoDesde = Date.now();
+    return;
+  }
+  if (codigo && escondidoDesde && Date.now() - escondidoDesde > 2000) banco.reconectar();
+  escondidoDesde = null;
+  manterTelaAcesa();
 }
 
 async function iniciar() {
   abrirPeloEndereco();
   addEventListener('hashchange', abrirPeloEndereco);
-  document.addEventListener('visibilitychange', manterTelaAcesa);
-  document.addEventListener('click', manterTelaAcesa, { once: true });
+  document.addEventListener('visibilitychange', aoMudarVisibilidade);
+  document.addEventListener('click', manterTelaAcesa);
+  addEventListener('online', () => { if (codigo) banco.reconectar(); });
   if (banco.configurado) {
     banco.acompanharConexao((sim) => {
       jaConectou ||= sim;
@@ -547,7 +646,7 @@ async function iniciar() {
       desenhar();
     });
   }
-  const r = await fetch('perguntas.json');
+  const r = await fetch('perguntas.json', { cache: 'no-cache' });
   perguntas = await r.json();
 }
 

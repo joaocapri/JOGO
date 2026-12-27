@@ -2,6 +2,7 @@
 // e com as regras de segurança reais. Rode com: npm run test:partida
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { connect, createServer as createTcp } from 'node:net';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
@@ -27,10 +28,29 @@ const navegador = await chromium.launch();
 const erros = [];
 const celulares = {};
 
-async function celular(nome, endereco) {
+// Ponte até o banco que sabe "congelar": imita o iPhone que volta do bloqueio
+// com uma conexão morta, que não recebe nada e não dá erro.
+const pontes = [];
+const ponte = createTcp((lado) => {
+  const outro = connect(9000, '127.0.0.1');
+  lado.pipe(outro).pipe(lado);
+  for (const s of [lado, outro]) s.on('error', () => { lado.destroy(); outro.destroy(); });
+  pontes.push([lado, outro]);
+}).listen(0);
+const congelar = () => pontes.forEach((par) => par.forEach((s) => { s.unpipe(); s.pause(); }));
+const mudarVisibilidade = (p, estado) => p.evaluate((e) => {
+  Object.defineProperty(document, 'visibilityState', { value: e, configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, estado);
+
+async function celular(nome, endereco, { pelaPonte = false } = {}) {
   const contexto = await navegador.newContext({ viewport: { width: 390, height: 760 }, locale: 'pt-BR' });
   const p = await contexto.newPage();
   p.setDefaultTimeout(8000);
+  if (pelaPonte) {
+    await p.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript',
+      body: `export const urlDoBanco = 'http://127.0.0.1:${ponte.address().port}/?ns=demo-blefopedia-default-rtdb';` }));
+  }
   p.on('pageerror', (e) => erros.push(`${nome}: ${e}`));
   p.on('console', (m) => m.type() === 'error' && erros.push(`${nome}: ${m.text()}`));
   p.on('dialog', (d) => d.accept());
@@ -47,35 +67,60 @@ const foto = async (p, nome) => {
 
 async function rodada(chefe, outros, n, fotos) {
   const c = celulares[chefe];
-  await c.getByText('Você é o chefe').waitFor();
+  await c.getByText('Escolha a pergunta').waitFor();
+  assert.equal(await c.locator('.carta').count(), 3);
   if (fotos) await foto(c, '03-escolha');
   await c.locator('.carta').first().click();
-  for (const [i, nome] of outros.entries()) {
+  const todos = [...outros, chefe];
+  for (const [i, nome] of todos.entries()) {
     const p = celulares[nome];
     await p.locator('textarea').fill(`blefe de ${nome} na rodada ${n}`);
     if (fotos && i === 0) await foto(p, '04-escrita');
-    // Enquanto o último escreve, os envios dos outros não podem apagar o texto dele.
-    if (i === outros.length - 1) assert.equal(await p.locator('textarea').inputValue(), `blefe de ${nome} na rodada ${n}`);
   }
   // Todos enviam ao mesmo tempo, para exercitar as transações concorrentes.
-  await Promise.all(outros.map((nome) => tocar(celulares[nome], 'Enviar resposta')));
+  await Promise.all(outros.map((nome) => tocar(celulares[nome], 'Enviar')));
+  // Os envios dos outros não apagam o que o chefe está escrevendo, e ele ainda não vê a verdade.
+  await c.waitForTimeout(200);
+  assert.equal(await c.locator('textarea').inputValue(), `blefe de ${chefe} na rodada ${n}`);
+  assert.equal(await c.locator('.segredo').count(), 0);
+  if (fotos) await foto(celulares[outros[0]], '04b-enviada');
+  await tocar(c, 'Enviar');
   await c.getByText('Alguém acertou?').waitFor();
   if (fotos) await foto(c, '05-conferencia');
-  await tocar(c, 'Ir para a leitura');
-  await c.getByText('Leia tudo em voz alta').waitFor();
-  assert.equal(await c.locator('.ler li').count(), outros.length + 1);
-  if (fotos) await foto(c, '06-leitura');
-  await tocar(c, 'Já li, abrir votação');
+  await tocar(c, 'Ninguém acertou, continuar');
+  await c.getByText('Leia em voz alta').waitFor();
+  assert.equal(await c.locator('.ler li').count(), outros.length + 2);
+  if (fotos) { await foto(c, '06-leitura'); await foto(celulares[outros[0]], '06b-escuta'); }
+  const textos = await c.locator('.ler li span').allInnerTexts();
+  if (n === 1) {
+    // Clara bloqueia o celular, a conexão morre, a votação abre e ela volta.
+    await mudarVisibilidade(celulares.Clara, 'hidden');
+    congelar();
+    await celulares.Clara.waitForTimeout(2200);
+  }
+  await tocar(c, 'Já li todas, abrir a votação');
+  if (n === 1) {
+    await celulares.Bruno.getByText('Qual número é a verdade?').waitFor();
+    assert.equal(await celulares.Clara.getByText('Qual número é a verdade?').count(), 0);
+    await mudarVisibilidade(celulares.Clara, 'visible');
+    await celulares.Clara.getByText('Qual número é a verdade?').waitFor();
+  }
   await Promise.all(outros.map(async (nome, i) => {
     const p = celulares[nome];
     // O primeiro cai no blefe do segundo; os outros caem no do primeiro.
-    await p.locator('.opcao', { hasText: `de ${outros[i === 0 ? 1 : 0]} na` }).click();
+    const alvo = textos.findIndex((t) => t.includes(`de ${outros[i === 0 ? 1 : 0]} na`));
+    await p.locator('.volume').nth(alvo).click();
+    const corpo = await p.locator('main').innerText();
+    for (const t of textos) assert.ok(!corpo.includes(t), 'a votação não pode mostrar os textos');
     if (fotos && i === 0) await foto(p, '07-votacao');
-    await tocar(p, /^Votar na/);
+    await tocar(p, /^Votar no número/);
   }));
   await tocar(c, 'Começar a revelação');
-  await c.getByText('Invenção de').waitFor();
-  if (fotos) await foto(celulares[outros[0]], '08-blefe');
+  await c.getByText('Inventada por').waitFor();
+  if (fotos) {
+    await celulares[outros[0]].getByText('Inventada por').waitFor();
+    await foto(celulares[outros[0]], '08-blefe');
+  }
   await tocar(c, 'Revelar a próxima');
   await tocar(c, 'Revelar a verdade');
   await c.locator('.revelado.verdade').waitFor();
@@ -89,7 +134,7 @@ try {
   await tocar(ana, 'Criar sala');
   await ana.locator('.convite').waitFor();
   const link = ana.url();
-  for (const nome of ['Bruno', 'Clara', 'Davi']) await celular(nome, link);
+  for (const nome of ['Bruno', 'Clara', 'Davi']) await celular(nome, link, { pelaPonte: nome === 'Clara' });
   for (const [i, n] of ['Bruno', 'Clara', 'Davi'].entries()) {
     await tocar(celulares[n], 'Entrar na sala');
     await ana.locator('.pessoas li').nth(i + 1).waitFor(); // a ordem de entrada é a ordem dos chefes
@@ -125,7 +170,7 @@ try {
       await davi.locator('.placar').waitFor();
     }
     if (a >= 15 && a > b) break;
-    await tocar(celulares[ordem[n % 4]], 'Próxima rodada');
+    await tocar(celulares[ordem[n % 4]], 'Começar a próxima rodada');
   }
   await ana.getByText('venceu').waitFor();
   await foto(ana, '11-fim');
@@ -137,17 +182,19 @@ try {
   await foto(ana, '12-equipes');
   await tocar(ana, 'Começar a partida');
   await ana.locator('.carta').first().click();
-  for (const n of ['Bruno', 'Clara', 'Davi']) {
+  for (const n of ['Ana', 'Bruno', 'Clara', 'Davi']) {
     await celulares[n].locator('textarea').fill(`equipe ${n}`);
-    await tocar(celulares[n], 'Enviar resposta');
+    await tocar(celulares[n], 'Enviar');
   }
-  await tocar(ana, 'Ir para a leitura');
-  await tocar(ana, 'Já li, abrir votação');
-  await celulares.Bruno.getByText('Blefe da sua equipe').waitFor();
+  await tocar(ana, /equipe Davi/i); // o chefe marca que Davi acertou
+  await tocar(ana, '1 pessoa acertou, continuar');
+  await tocar(ana, 'Já li todas, abrir a votação');
+  await celulares.Davi.getByText('Você escreveu a verdade!').waitFor();
+  await celulares.Clara.getByText('da equipe').waitFor();
   await tocar(ana, 'Menu');
   await foto(ana, '13-menu');
   await tocar(ana, 'Anular a rodada e passar o chefe');
-  await celulares.Bruno.getByText('Você é o próximo chefe.').waitFor();
+  await celulares.Bruno.getByText('Agora o chefe é você.').waitFor();
   await foto(celulares.Bruno, '14-placar-equipes');
 
   // As regras barram leitura da lista de salas, apagar sala e campos estranhos.
@@ -166,4 +213,6 @@ try {
 } finally {
   await navegador.close();
   servidor.close();
+  ponte.close();
+  pontes.flat().forEach((s) => s.destroy());
 }

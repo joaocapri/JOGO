@@ -1,6 +1,6 @@
 # Blefopédia
 
-Jogo de blefe para jogar com os amigos, cada um no seu celular, inspirado no Jogo da Enciclopédia. O chefe da rodada escolhe uma pergunta estranha, todos inventam respostas, o chefe lê tudo em voz alta e cada um vota na que acha verdadeira.
+Jogo de blefe para jogar com os amigos, cada um no seu celular, inspirado no Jogo da Enciclopédia. O chefe da rodada escolhe uma pergunta estranha e todos inventam uma resposta, inclusive ele. Depois o chefe vê a verdade, marca quem acertou e lê tudo em voz alta, com um número para cada resposta. Os outros votam no número que acham verdadeiro. O texto só aparece nos celulares na revelação, para o jeito de escrever não entregar a verdade.
 
 ## Pontos
 
@@ -41,6 +41,7 @@ As regras impedem listar as salas, apagar uma sala e gravar textos enormes ou ca
 - `js/jogo.js`: regras do jogo, sem tela nem rede
 - `js/banco.js`: sincronização
 - `js/app.js`: telas
+- `?v=N` em `index.html`, `js/app.js` e `js/banco.js`: aumente o número em todos ao publicar, para os celulares não misturarem arquivos antigos e novos
 - `vendor/libs.js`: Firebase, lit-html e gerador de QR code empacotados (`npm run vendor`)
 
 ```sh

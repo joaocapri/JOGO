@@ -1,5 +1,5 @@
 // Conversa com o Realtime Database: cada sala fica em salas/CODIGO.
-import { initializeApp, getDatabase, ref, onValue, runTransaction, onDisconnect, set } from '../vendor/libs.js';
+import { initializeApp, getDatabase, ref, onValue, runTransaction, onDisconnect, set, goOffline, goOnline } from '../vendor/libs.js?v=2';
 import { urlDoBanco } from './config.js';
 
 export const configurado = Boolean(urlDoBanco);
@@ -12,6 +12,11 @@ export const acompanhar = (codigo, aoMudar, aoFalhar) =>
 
 export const acompanharConexao = (aoMudar) =>
   onValue(ref(db, '.info/connected'), (s) => aoMudar(s.val() === true));
+
+export function reconectar() {
+  goOffline(db);
+  goOnline(db);
+}
 
 /** Aplica uma ação das regras. Devolve true se ela valeu e foi gravada. */
 export async function agir(codigo, acao) {

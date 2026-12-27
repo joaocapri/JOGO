@@ -37,7 +37,6 @@ export const jogadores = (sala) =>
   Object.entries(sala.jogadores ?? {}).map(([id, j]) => ({ id, ...j })).sort((a, b) => a.ordem - b.ordem);
 
 export const emEquipes = (sala) => sala.config.equipes > 0;
-export const escritores = (sala) => jogadores(sala).filter((j) => j.id !== sala.rodada.chefe);
 export const respostas = (sala) => sala.rodada?.respostas ?? {};
 export const votos = (sala) => sala.rodada?.votos ?? {};
 
@@ -55,7 +54,7 @@ export function opcaoBloqueada(sala, pid, opcao) {
 
 /** Vota quem não é chefe, não escreveu a verdade e tem algum blefe alheio para cair. */
 export const eleitores = (sala) =>
-  escritores(sala).filter((j) =>
+  jogadores(sala).filter((j) => j.id !== sala.rodada.chefe &&
     !respostas(sala)[j.id]?.certa &&
     (sala.rodada.lista ?? []).some((o) => !o.verdade && !opcaoBloqueada(sala, j.id, o)));
 
@@ -225,15 +224,15 @@ export function escolher(sala, id) {
 
 export function responder(sala, pid, texto) {
   texto = arrumarTexto(texto).slice(0, MAX_RESPOSTA);
-  if (sala.fase !== 'escrita' || !texto || pid === sala.rodada.chefe || !sala.jogadores[pid]) return undefined;
+  if (sala.fase !== 'escrita' || !texto || !sala.jogadores[pid]) return undefined;
   const certa = comparavel(texto) === comparavel(sala.rodada.pergunta.resposta);
   sala.rodada.respostas = { ...sala.rodada.respostas, [pid]: { texto, certa } };
   return talvezFecharEscrita(sala);
 }
 
 function talvezFecharEscrita(sala) {
-  const quem = escritores(sala);
-  if (quem.length && quem.every((j) => respostas(sala)[j.id])) sala.fase = 'conferencia';
+  // O chefe também escreve, e só vê a verdade depois que todos enviam.
+  if (jogadores(sala).every((j) => respostas(sala)[j.id])) sala.fase = 'conferencia';
   return sala;
 }
 

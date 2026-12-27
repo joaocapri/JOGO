@@ -57,6 +57,27 @@ test('chefe ganha 3 quando ninguém vota na verdade', () => {
   assert.deepEqual(j.jogadores(s).map((x) => x.pontos), [3, 1, 1]);
 });
 
+test('chefe também blefa, recebe votos e não vota', () => {
+  let s = j.comecar(salaCom(3), banco);
+  s = j.escolher(s, s.rodada.opcoes[0].id);
+  s = j.responder(j.responder(s, 'p2', 'aa'), 'p3', 'bb');
+  assert.equal(s.fase, 'escrita');
+  s = j.responder(s, 'p1', 'cc');
+  assert.equal(s.fase, 'conferencia');
+  s = j.abrirVotacao(j.montarLeitura(s));
+  assert.equal(j.votar(structuredClone(s), 'p1', indiceDe(s, 'p2')), undefined);
+  s = j.votar(s, 'p2', indiceDe(s, 'p1'));
+  s = ateOFim(j.votar(s, 'p3', indiceDe(s)));
+  assert.deepEqual(j.jogadores(s).map((x) => x.pontos), [1, 0, 2]);
+});
+
+test('arquivos do site usam a mesma versão, para o celular não misturar antigos e novos', () => {
+  const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const versoes = ['index.html', 'js/app.js', 'js/banco.js'].flatMap((f) => [...ler(f).matchAll(/\?v=(\d+)/g)].map((m) => m[1]));
+  assert.equal(versoes.length, 6);
+  assert.equal(new Set(versoes).size, 1);
+});
+
 test('quem escreve a verdade ganha 3, sai da lista e não vota', () => {
   let s = j.comecar(salaCom(4), banco);
   const verdade = s.rodada.opcoes[0].resposta;
@@ -110,6 +131,8 @@ test('sair no meio não trava a rodada', () => {
   s = j.escolher(s, s.rodada.opcoes[0].id);
   s = j.responder(s, 'p2', 'aa');
   s = j.responder(s, 'p3', 'bb');
+  s = j.responder(s, 'p1', 'dd');
+  assert.equal(s.fase, 'escrita');
   assert.equal(j.remover(structuredClone(s), 'p4').fase, 'conferencia');
   s = j.remover(s, 'p1');
   assert.equal(s.fase, 'placar');
